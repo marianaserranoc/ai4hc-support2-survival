@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day-3 Palliative Alert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, honest — a decision aid, never a verdict
+   IDEA: the consult slip a palliative team receives on day 3
+   PICTURE: 100 patients as dots; the ones who die in hospital filled, live with the inputs
+   COLOUR and TYPE: paper white, deep ink, a deep teal result band, coral for deaths; Public Sans
+   LAYOUT: inputs in one calm column left, the live slip sticky on the right; stacks result-first on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d161d);--ink:light-dark(#13212e,#e6edf2);--mut:light-dark(#5a6774,#9aa8b4);
+--line:light-dark(#e2e6ea,#22313c);--field:light-dark(#f7f8f9,#14212a);
+--band:light-dark(#0f5e63,#0f4c51);--bandink:#f2fbfb;--coral:#ef6b4f;--dot:light-dark(#d6e4e5,#2a4a4e);
+--warn:light-dark(#fff4e5,#2a2114);--warnink:light-dark(#7a4a00,#f3c98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.lede{color:var(--mut);max-width:68ch;margin:0}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(20px,3vw,40px);max-width:1240px;margin:0 auto;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.presets button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.presets button:hover,.btn:hover{border-color:var(--band)}
+.note{font-size:13px;color:var(--mut);margin:0 0 18px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 8px}
+legend{font-weight:600;font-size:17px;padding:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px}
+label{display:block;font-size:14px;font-weight:500}
+label small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+input[type=number],select{width:100%;font:inherit;font-size:16px;min-height:44px;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input:disabled{opacity:.45}
+input[aria-invalid=true]{border-color:var(--coral);border-width:2px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--band)}
+.slip{position:sticky;top:16px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.res{background:var(--band);color:var(--bandink);padding:22px}
+.res .k{font-size:14px;opacity:.85;margin:0}
+.big{font-size:clamp(52px,8vw,72px);font-weight:700;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-weight:600;font-size:15px;padding:6px 12px;border-radius:999px;background:var(--bandink);color:var(--band)}
+.badge.on{background:var(--coral);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:18px 0 8px}
+.dots i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.22);transition:background .25s}
+.dots i.d{background:var(--coral)}
+.scale{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.22);margin:26px 0 6px}
+.scale .fill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--coral);transition:width .25s}
+.scale .thr{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--bandink)}
+.scale .thr span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+.sl{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
+.body{padding:18px 22px 22px;background:var(--bg)}
+.body h2{font-size:16px;margin:0 0 10px}
+.why{display:grid;gap:8px;margin:0 0 16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 86px 56px;gap:8px;align-items:center;font-size:14px}
+.bar{height:8px;border-radius:4px;background:var(--line);position:relative}
+.bar b{position:absolute;top:0;bottom:0;border-radius:4px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flag{background:var(--warn);color:var(--warnink);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 8px}
+.always{font-size:14px;color:var(--mut);margin:10px 0 0}
+.mobile{display:none}
+footer{max-width:1240px;margin:0 auto;font-size:14px;color:var(--mut)}
+footer table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+footer td{padding:4px 14px 4px 0;border-bottom:1px solid var(--line)}
+footer td+td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:inherit}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.slip{position:static;order:-1}
+ .mobile{display:flex;position:sticky;bottom:0;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--band);color:var(--bandink);font-weight:600;z-index:5}}
+@media(max-width:520px){.dots{grid-template-columns:repeat(10,1fr)}.row{grid-template-columns:minmax(0,1fr) 60px 52px}}
+@media(prefers-reduced-motion:reduce){.dots i,.scale .fill{transition:none}}
+</style>
+<script type='text/javascript' nonce='gWmYjVjw1Wp83ZUKNw8ZIQ==' src='https://13de5dc2-d149-469d-b788-790209b3a50c.frame.claudeusercontent.com/JDu8yg1amlGpK7mAFlRGlvy_cL1P39wxuT8-cMJpHzVV5nyM8KH-j4aaj3y2YAuhefbtaTXcRau2DxaQLUsw7u9lPEzCfz_mVqJk9rmJBVniarRh9B4Tm_s0CZGcau1kXHdV8U7sUUmGqZ9fwBe0QXLuhmov6pxcuWHst1ggBsBxNwYkusyp21kA3yLvof5fupMUP_JLo0KNWFPXWTGoqC1DGX4f65-OeiU5ES1QyXJTC59BoU6eTaJiIPrSfAX_HfAXvDjbKUBgVLRgnjbFgbvrtanWPWDFyO8vCE9cEUYGTiYJPrd3V5QPPuRBhClk8f1Ck7vY26i0PZQieTUqF_Hyq0VwmIg_8GfMjwdnnCrq0I2FBPN_zx5ZApXHPx4bW4LDGfJbLur6okxBu9THMlAVVZCDKbUTd1onE4LjxuxYOVv-k8Yol31QSYW15wHMWvhCxg7KCB6rKzhMMkl9Kias5DPVarU_YEeEU3V_KmvBKSrfFK7WLgYqWlHQXoZw-uAs_etx2tYa1pPzIhUKf759NC2-35wpFQ7tq2kSzx5PWPZl-8nuHHtPsSbp8Tvp0AE9pdw_FGJUTBuN7QTe2rLNPqDm6rwGr7nC44AuVrwL-H4KPjPX7bmy4ZlTEC0btxMOmdISe3FeZiH7F5o2IAQos4gfzKFZmG6J61y0TtQgK-qGh1ZDFd2ahr1-I8RupdjBpf46IgSA949hKic8ig'></script></head>
+<body>
+<header class="band" style="max-width:1240px;margin:0 auto">
+<h1>Who should the palliative team see this week?</h1>
+<p class="lede">Day-3 risk of dying in hospital within 30 days, from the AI4HC SUPPORT2 model. Enter what is known on day 3; leave a box empty if it was not measured. The result updates as you type.</p>
+</header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+<form id="f" autocomplete="off">
+ <div class="presets" id="presets"></div>
+ <p class="note">Example patients are made up, for demonstration only.</p>
+
+ <fieldset><legend>Patient</legend><div class="grid">
+  <label>Age <small>years</small><input type="number" id="age" step="1" min="18" max="110"></label>
+  <label>Sex<select id="sex"><option value="female">Female</option><option value="male">Male</option></select></label>
+  <label>Other illnesses <small>number of comorbidities</small><input type="number" id="num_co" step="1" min="0" max="9"></label>
+  <label>Days in hospital before study entry<input type="number" id="hday" step="1" min="1"></label>
+  <label>Diabetes<select id="diabetes"><option value="no">No</option><option value="yes">Yes</option></select></label>
+  <label>Dementia<select id="dementia"><option value="no">No</option><option value="yes">Yes</option></select></label>
+ </div></fieldset>
+
+ <fieldset><legend>Diagnosis</legend><div class="grid">
+  <label style="grid-column:1/-1">Main disease group<select id="dzgroup">
+   <option value="ARF/MOSF w/Sepsis">Respiratory or multi-organ failure with sepsis</option>
+   <option value="MOSF w/Malig">Multi-organ failure with cancer</option>
+   <option value="Coma">Coma</option>
+   <option value="CHF">Heart failure</option>
+   <option value="COPD">COPD</option>
+   <option value="Cirrhosis">Cirrhosis</option>
+   <option value="Lung Cancer">Lung cancer</option>
+   <option value="Colon Cancer">Colon cancer</option>
+  </select></label>
+  <label>Cancer status<select id="ca"><option value="no">No cancer</option><option value="yes">Cancer, not spread</option><option value="metastatic">Metastatic cancer</option></select></label>
+ </div></fieldset>
+
+ <fieldset><legend>Acute severity on day 3</legend><div class="grid">
+  <label>APACHE III physiology score <small>0–143; typical 34</small><input type="number" id="aps" step="1" min="0" max="143"></label>
+  <label>Coma score <small>0 awake – 100 deep coma</small><input type="number" id="scoma" step="1" min="0" max="100"></label>
+ </div></fieldset>
+
+ <fieldset><legend>Vital signs</legend><div class="grid">
+  <label>Mean blood pressure <small>mmHg</small><input type="number" id="meanbp" step="1"></label>
+  <label>Heart rate <small>per minute</small><input type="number" id="hrt" step="1"></label>
+  <label>Respiratory rate <small>per minute</small><input type="number" id="resp" step="1"></label>
+  <label>Temperature <small>°C</small><input type="number" id="temp" step="0.1"></label>
+ </div></fieldset>
+
+ <fieldset><legend>Blood gas and labs</legend><div class="grid">
+  <label>PaO2/FiO2 ratio<input type="number" id="pafi" step="1"></label>
+  <label>pH<input type="number" id="ph" step="0.01"></label>
+  <label>White cells <small>×1000/µL</small><input type="number" id="wblc" step="0.1"></label>
+  <label>Albumin <small>g/dL</small><input type="number" id="alb" step="0.1"></label>
+  <label>Bilirubin <small>mg/dL</small><input type="number" id="bili" step="0.1"></label>
+  <label>Creatinine <small>mg/dL</small><input type="number" id="crea" step="0.1"></label>
+  <label>Sodium <small>mmol/L</small><input type="number" id="sod" step="1"></label>
+  <label>Glucose <small>mg/dL</small><input type="number" id="glucose" step="1"></label>
+  <label>Urea (BUN) <small>mg/dL</small><input type="number" id="bun" step="1"></label>
+  <label>Urine output <small>mL per day</small><input type="number" id="urine" step="10"></label>
+ </div></fieldset>
+
+ <fieldset><legend>Daily function</legend><div class="grid">
+  <label class="check" style="grid-column:1/-1"><input type="checkbox" id="noint"> Patient could not do the interview (too unwell to answer)</label>
+  <label>Patient-reported daily activities needing help <small>0–7</small><input type="number" id="adlp" step="1" min="0" max="7"></label>
+  <label>Family-reported daily activities needing help <small>0–7</small><input type="number" id="adls" step="1" min="0" max="7"></label>
+ </div></fieldset>
+ <p style="margin:18px 0 0"><button type="button" class="btn" id="clear">Clear all</button></p>
+</form>
+
+<aside class="slip" aria-live="polite">
+ <div class="res">
+  <p class="k">Risk of dying in hospital within 30 days</p>
+  <div class="big" id="pct">–</div>
+  <span class="badge" id="badge">–</span>
+  <div class="scale"><div class="fill" id="fill"></div><div class="thr" id="thr"><span>Alert at 31%</span></div></div>
+  <div class="sl"><span>0%</span><span id="rank"></span><span>100%</span></div>
+  <div class="dots" id="dots"></div>
+  <p class="k" id="dotsTxt"></p>
+ </div>
+ <div class="body">
+  <h2>What moves this patient's risk most</h2>
+  <div class="why" id="why"></div>
+  <div id="flags"></div>
+  <p class="always">An alert is an offer to talk about goals of care within 48 hours. It never limits treatment, and any clinician can refer a patient the score does not flag.</p>
+ </div>
+</aside>
+</div>
+</main>
+
+<div class="mobile" aria-hidden="true"><span>30-day risk <span id="mPct">–</span></span><span id="mBadge">–</span></div>
+
+<footer class="band">
+<strong>How well the model works</strong> (sealed test set, 1,752 patients, opened once)
+<table>
+<tr><td>Ranks a patient who died above one who survived</td><td>85 in 100 (AUROC 0.847)</td></tr>
+<tr><td>Average predicted vs observed 30-day deaths</td><td>21.8% vs 21.6%</td></tr>
+<tr><td>Alerts per 100 patients at the 31.3% threshold</td><td>26</td></tr>
+<tr><td>In-hospital deaths reached by an alert</td><td>65%</td></tr>
+<tr><td>Deaths reached in cancer / heart, lung or liver disease</td><td>41% / 39%</td></tr>
+</table>
+<p>Logistic regression on 26 day-3 variables, trained on 5,254 SUPPORT2 patients (5 US teaching hospitals, 1989–1994). Empty boxes are filled with the training median, plus a "not measured" flag where the model uses one. The 31.3% threshold matches a palliative team capacity of 25 consults per 100 patients. "What moves this risk" compares this patient with an average patient for each group of inputs; it describes how the model works, not what causes death.</p>
+<p><strong>Educational demonstration, not for clinical use.</strong> The data are over 30 years old and from one country; the model needs local validation before any real use. Source: <a href="https://github.com/marianaserranoc/ai4hc-support2-survival">ai4hc-support2-survival</a>.</p>
+</footer>
+
+<script>
+{
+const P = {"num": ["age", "num_co", "hday", "scoma", "aps", "meanbp", "hrt", "resp", "temp", "pafi", "wblc", "alb", "bili", "crea", "sod", "ph", "glucose", "bun", "urine", "adlp", "adls"], "median": {"age": 64.924, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 34.0, "meanbp": 78.0, "hrt": 100.0, "resp": 24.0, "temp": 36.7969, "pafi": 223.7812, "wblc": 10.5996, "alb": 2.8999, "bili": 0.8999, "crea": 1.2, "sod": 137.0, "ph": 7.4297, "glucose": 133.0, "bun": 24.0, "urine": 1977.0, "adlp": 0.0, "adls": 1.0}, "indicators": ["meanbp", "hrt", "resp", "pafi", "wblc", "alb", "bili", "crea", "ph", "glucose", "bun", "urine", "adlp", "adls"], "scale_mean": [62.58779, 1.866388, 4.387324, 11.278074, 37.449182, 85.246003, 98.728473, 23.399886, 37.129432, 234.477321, 12.502691, 2.9206, 2.085171, 1.763102, 137.622383, 7.420423, 146.330605, 28.367472, 2085.2162, 0.443281, 1.441568, 0.003045, 0.00552, 0.004568, 0.257899, 0.025695, 0.378378, 0.289113, 0.007233, 0.253711, 0.487248, 0.467453, 0.520746, 0.622764, 0.301485], "scale_sd": [15.483691, 1.335598, 9.038037, 23.201763, 19.302798, 27.164811, 30.239998, 9.4426, 1.262727, 93.61771, 9.666855, 0.626014, 4.517785, 1.683436, 6.044071, 0.069006, 63.236086, 19.804999, 1013.95266, 1.219886, 1.874618, 0.0551, 0.074089, 0.067432, 0.437478, 0.158223, 0.484983, 0.453351, 0.084736, 0.435134, 0.499837, 0.49894, 0.499569, 0.484695, 0.458903], "cat": {"sex": {"levels": ["female", "male"], "dropped": "female"}, "dzgroup": {"levels": ["ARF/MOSF w/Sepsis", "CHF", "COPD", "Cirrhosis", "Colon Cancer", "Coma", "Lung Cancer", "MOSF w/Malig"], "dropped": "ARF/MOSF w/Sepsis"}, "diabetes": {"levels": ["no", "yes"], "dropped": "no"}, "dementia": {"levels": ["no", "yes"], "dropped": "no"}, "ca": {"levels": ["metastatic", "no", "yes"], "dropped": "metastatic"}}, "names": ["age", "num_co", "hday", "scoma", "aps", "meanbp", "hrt", "resp", "temp", "pafi", "wblc", "alb", "bili", "crea", "sod", "ph", "glucose", "bun", "urine", "adlp", "adls", "missingindicator_meanbp", "missingindicator_hrt", "missingindicator_resp", "missingindicator_pafi", "missingindicator_wblc", "missingindicator_alb", "missingindicator_bili", "missingindicator_crea", "missingindicator_ph", "missingindicator_glucose", "missingindicator_bun", "missingindicator_urine", "missingindicator_adlp", "missingindicator_adls", "sex_male", "dzgroup_CHF", "dzgroup_COPD", "dzgroup_Cirrhosis", "dzgroup_Colon Cancer", "dzgroup_Coma", "dzgroup_Lung Cancer", "dzgroup_MOSF w/Malig", "diabetes_yes", "dementia_yes", "ca_no", "ca_yes"], "coef": [0.270939, 0.023747, 0.05255, 0.320517, 0.874526, -0.036963, 0.105176, -0.016546, -0.042114, -0.056712, -0.047193, -0.037483, 0.149293, -0.106089, -0.115466, -0.087386, 0.024568, -0.025002, -0.052425, 0.213085, 0.059913, 0.022762, -0.107887, 0.07046, 0.017794, -0.038224, 0.092381, 0.052458, -0.008353, -0.039903, 0.049645, 0.033113, 0.019092, 0.777993, 0.112098, 0.043817, -0.498059, -0.363219, 0.284755, -0.23436, 0.922639, 0.168087, 0.629271, -0.323419, -0.039223, -0.228673, -0.077834], "intercept": -1.7131765684804208, "train_mean": [0.0, -0.0, 0.0, -0.0, -0.0, 0.0, -0.0, -0.0, 0.0, -0.0, 0.0, 0.0, 0.0, -0.0, -0.0, 0.0, 0.0, -0.0, 0.0, -0.0, -0.0, 0.0, -0.0, 0.0, 0.0, 0.0, -0.0, -0.0, 0.0, -0.0, -0.0, 0.0, 0.0, -0.0, -0.0, 0.55748, 0.150171, 0.108298, 0.05729, 0.057099, 0.063, 0.094024, 0.076513, 0.192044, 0.03445, 0.658736, 0.141226], "threshold": 0.3129, "pct": [0.00167, 0.00656, 0.00797, 0.009, 0.01009, 0.01083, 0.01211, 0.01317, 0.01415, 0.01528, 0.01631, 0.01727, 0.01839, 0.01945, 0.02063, 0.02173, 0.02286, 0.02416, 0.02544, 0.0268, 0.02848, 0.02982, 0.03157, 0.03302, 0.03495, 0.03769, 0.04018, 0.04201, 0.0447, 0.04766, 0.05009, 0.0539, 0.05698, 0.06012, 0.06286, 0.06644, 0.06938, 0.07369, 0.07685, 0.08039, 0.08487, 0.08849, 0.09223, 0.09556, 0.0995, 0.10417, 0.10811, 0.11159, 0.11577, 0.12162, 0.12578, 0.13078, 0.13571, 0.1405, 0.14509, 0.15092, 0.15577, 0.16282, 0.16855, 0.17477, 0.18148, 0.18872, 0.19485, 0.20198, 0.2092, 0.21728, 0.22437, 0.23416, 0.24348, 0.25414, 0.26419, 0.27275, 0.28348, 0.2966, 0.30911, 0.32047, 0.33315, 0.34589, 0.35889, 0.37831, 0.39567, 0.41258, 0.42931, 0.44643, 0.45956, 0.47789, 0.49548, 0.51578, 0.53213, 0.55989, 0.57959, 0.61076, 0.63658, 0.666, 0.69348, 0.73188, 0.76176, 0.808, 0.84612, 0.91297, 0.98918], "top10": 0.5795931226477495};
+const NUM = P.num, IND = P.indicators, CAT = ["sex","dzgroup","diabetes","dementia","ca"];
+const PRESETS = {
+ "Respiratory failure, very unwell": {age:71,sex:"female",num_co:2,hday:2,diabetes:"no",dementia:"no",dzgroup:"ARF/MOSF w/Sepsis",ca:"no",aps:64,scoma:9,meanbp:62,hrt:118,resp:30,temp:38.4,pafi:150,ph:7.31,wblc:18,alb:2.4,bili:1.8,crea:2.1,sod:134,glucose:"",bun:40,urine:"",noint:true,adlp:"",adls:3},
+ "Coma after stroke": {age:78,sex:"male",num_co:1,hday:1,diabetes:"no",dementia:"no",dzgroup:"Coma",ca:"no",aps:48,scoma:55,meanbp:88,hrt:96,resp:22,temp:37.6,pafi:260,ph:7.42,wblc:11,alb:"",bili:"",crea:1.1,sod:141,glucose:150,bun:22,urine:"",noint:true,adlp:"",adls:5},
+ "COPD flare, improving": {age:68,sex:"male",num_co:3,hday:1,diabetes:"no",dementia:"no",dzgroup:"COPD",ca:"no",aps:28,scoma:0,meanbp:84,hrt:98,resp:24,temp:37.0,pafi:240,ph:7.38,wblc:9.5,alb:3.2,bili:0.6,crea:1.0,sod:139,glucose:120,bun:18,urine:"",noint:false,adlp:2,adls:2},
+ "Metastatic lung cancer": {age:63,sex:"female",num_co:1,hday:3,diabetes:"no",dementia:"no",dzgroup:"Lung Cancer",ca:"metastatic",aps:36,scoma:0,meanbp:76,hrt:104,resp:24,temp:37.3,pafi:"",ph:"",wblc:12,alb:2.6,bili:0.8,crea:0.9,sod:131,glucose:"",bun:20,urine:"",noint:false,adlp:3,adls:3}
+};
+const GROUPS = [
+ ["Acute severity (APACHE III)", n=>n==="aps"],
+ ["Coma score", n=>n==="scoma"],
+ ["Patient's own function interview", n=>n.endsWith("adlp")],
+ ["Family-reported function", n=>n.endsWith("adls")],
+ ["Diagnosis", n=>n.startsWith("dzgroup_")],
+ ["Cancer status", n=>n.startsWith("ca_")],
+ ["Age", n=>n==="age"],
+ ["Sex", n=>n.startsWith("sex_")],
+ ["Other illnesses", n=>["num_co","diabetes_yes","dementia_yes"].includes(n)],
+ ["Days in hospital before entry", n=>n==="hday"],
+ ["Vital signs", n=>/(meanbp|hrt|resp|temp)$/.test(n)],
+ ["Blood gas", n=>/(pafi|ph)$/.test(n)],
+ ["Lab values", n=>/(wblc|alb|bili|crea|sod|glucose|bun|urine)$/.test(n)]
+];
+const RANGE = {age:[18,110],num_co:[0,9],hday:[1,400],aps:[0,143],scoma:[0,100],meanbp:[10,250],hrt:[10,300],resp:[2,90],temp:[30,44],pafi:[10,900],wblc:[0.05,200],alb:[0.3,7],bili:[0,80],crea:[0.05,25],sod:[100,190],ph:[6.5,8.0],glucose:[10,2000],bun:[0.5,300],urine:[0,15000],adlp:[0,7],adls:[0,7]};
+const LABEL = {age:"Age",num_co:"Other illnesses",hday:"Days in hospital before entry",aps:"APACHE III",scoma:"Coma score",meanbp:"Mean blood pressure",hrt:"Heart rate",resp:"Respiratory rate",temp:"Temperature",pafi:"PaO2/FiO2",wblc:"White cells",alb:"Albumin",bili:"Bilirubin",crea:"Creatinine",sod:"Sodium",ph:"pH",glucose:"Glucose",bun:"Urea",urine:"Urine output",adlp:"Patient-reported activities",adls:"Family-reported activities"};
+let BAD = [];
+const $ = id => document.getElementById(id);
+const sig = x => 1/(1+Math.exp(-x));
+const dots = $("dots"); dots.innerHTML = Array.from({length:100},()=>"<i></i>").join("");
+
+function read(){
+ const v = {};
+ BAD = [];
+ for (const n of NUM){
+  const s = $(n).value.trim(); let x = s===""||isNaN(+s) ? null : +s;
+  if (x !== null && (x < RANGE[n][0] || x > RANGE[n][1])) { BAD.push(LABEL[n]+" ("+RANGE[n][0]+"–"+RANGE[n][1]+")"); x = null; $(n).setAttribute("aria-invalid","true"); }
+  else $(n).removeAttribute("aria-invalid");
+  v[n] = x;
+ }
+ if ($("noint").checked) v.adlp = null;
+ for (const c of CAT) v[c] = $(c).value;
+ return v;
+}
+function design(v){
+ const x = [];
+ NUM.forEach(n => x.push(v[n]===null ? P.median[n] : v[n]));
+ IND.forEach(n => x.push(v[n]===null ? 1 : 0));
+ const z = x.map((a,i) => (a-P.scale_mean[i])/P.scale_sd[i]);
+ for (let i=z.length;i<P.names.length;i++){
+  const nm = P.names[i], c = CAT.find(c => nm.startsWith(c+"_"));
+  z.push(v[c] === nm.slice(c.length+1) ? 1 : 0);
+ }
+ return z;
+}
+function score(){
+ const v = read(), z = design(v);
+ let lg = P.intercept; z.forEach((a,i) => lg += P.coef[i]*a);
+ const p = sig(lg);
+ const why = GROUPS.map(([lab,f]) => {
+  let d = 0; P.names.forEach((nm,i) => { if (f(nm)) d += P.coef[i]*(z[i]-P.train_mean[i]); });
+  return {lab, pp: 100*(p - sig(lg - d))};
+ }).filter(r => Math.abs(r.pp) >= 0.5).sort((a,b) => Math.abs(b.pp)-Math.abs(a.pp)).slice(0,5);
+ render(p, v, why);
+ try { localStorage.setItem("ai4hc-calc", JSON.stringify(collect())); } catch(e){}
+}
+function render(p, v, why){
+ const pc = Math.round(p*100), alert = p >= P.threshold;
+ $("pct").textContent = (p<0.01 ? "<1" : pc) + "%";
+ $("mPct").textContent = $("pct").textContent;
+ const b = $("badge"); b.textContent = alert ? "Alert: offer a conversation" : "No alert"; b.className = "badge" + (alert ? " on" : "");
+ $("mBadge").textContent = alert ? "Alert" : "No alert";
+ $("fill").style.width = (p*100) + "%";
+ $("thr").style.left = (P.threshold*100) + "%";
+ let k = 0; while (k < 100 && P.pct[k+1] <= p) k++;
+ $("rank").textContent = "higher than " + k + " in 100 patients";
+ [...dots.children].forEach((d,i) => d.className = i < pc ? "d" : "");
+ $("dotsTxt").textContent = "Of 100 patients like this, about " + pc + " would die in hospital within 30 days and " + (100-pc) + " would not.";
+ const mx = Math.max(10, ...why.map(r => Math.abs(r.pp)));
+ $("why").innerHTML = why.length ? why.map(r => {
+  const w = Math.abs(r.pp)/mx*50, up = r.pp > 0;
+  return `<div class="row"><span>${r.lab}</span><span class="bar"><b style="${up?"left:50%":"right:50%"};width:${w}%;background:${up?"var(--coral)":"var(--band)"}"></b></span><span class="v">${up?"+":"−"}${Math.abs(r.pp).toFixed(0)} pts</span></div>`;
+ }).join("") : `<p class="note" style="margin:0">Close to an average patient on every input.</p>`;
+ const f = [];
+ if (BAD.length) f.push("Outside the possible range, so treated as not measured (the same rule the notebook uses): " + BAD.join(", ") + ".");
+ if (["CHF","COPD","Cirrhosis","Lung Cancer","Colon Cancer"].includes(v.dzgroup))
+  f.push("This score finds only about 4 in 10 in-hospital deaths among cancer and chronic heart, lung or liver patients. Use the usual referral criteria as well, whatever the score says.");
+ if (p >= P.top10) f.push("Very high scores run slightly high: in the top tenth the model predicted 75% and 67% died. Read this as “very high”, not an exact figure.");
+ if (v.diabetes === "yes") f.push("Diabetes lowers this score because of how the data were collected (patients with the same APACHE III score tend to be less sick if they are diabetic), not because it protects. Do not read it as a medical effect.");
+ if (v.adlp === null) f.push("A missing patient interview raises the score a lot. It stands for “too unwell to talk”, not a cause. Check that is why it is missing.");
+ $("flags").innerHTML = f.map(t => `<p class="flag">${t}</p>`).join("");
+}
+const ALL = [...NUM, ...CAT];
+function collect(){ const o = {}; ALL.forEach(n => o[n] = $(n).value); o.noint = $("noint").checked; return o; }
+function load(o){ ALL.forEach(n => { $(n).value = o[n] ?? ""; }); $("noint").checked = !!o.noint; $("adlp").disabled = !!o.noint; score(); }
+$("presets").innerHTML = Object.keys(PRESETS).map(k => `<button type="button" data-k="${k}">${k}</button>`).join("");
+$("presets").addEventListener("click", e => { const k = e.target.dataset.k; if (k) load(PRESETS[k]); });
+$("f").addEventListener("input", () => { $("adlp").disabled = $("noint").checked; score(); });
+$("f").addEventListener("submit", e => e.preventDefault());
+$("clear").addEventListener("click", () => load({sex:"female",diabetes:"no",dementia:"no",dzgroup:"ARF/MOSF w/Sepsis",ca:"no"}));
+let saved = null; try { saved = JSON.parse(localStorage.getItem("ai4hc-calc")); } catch(e){}
+load(saved || PRESETS["Respiratory failure, very unwell"]);
+}
+</script>
+</body>
+</html>
