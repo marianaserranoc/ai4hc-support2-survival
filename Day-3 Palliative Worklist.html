@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day-3 Palliative Worklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, honest — a decision aid, never a verdict
+   IDEA: the consult slip a palliative team receives on day 3
+   PICTURE: 100 patients as dots; the ones who die in hospital filled, live with the inputs
+   COLOUR and TYPE: paper white, deep ink, a deep teal result band, coral for deaths; Public Sans
+   LAYOUT: inputs in one calm column left, the live slip sticky on the right; stacks result-first on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d161d);--ink:light-dark(#13212e,#e6edf2);--mut:light-dark(#5a6774,#9aa8b4);
+--line:light-dark(#e2e6ea,#22313c);--field:light-dark(#f7f8f9,#14212a);
+--band:light-dark(#0f5e63,#0f4c51);--bandink:#f2fbfb;--coral:#ef6b4f;--dot:light-dark(#d6e4e5,#2a4a4e);
+--warn:light-dark(#fff4e5,#2a2114);--warnink:light-dark(#7a4a00,#f3c98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.lede{color:var(--mut);max-width:68ch;margin:0}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(20px,3vw,40px);max-width:1240px;margin:0 auto;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.presets button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.presets button:hover,.btn:hover{border-color:var(--band)}
+.note{font-size:13px;color:var(--mut);margin:0 0 18px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 8px}
+legend{font-weight:600;font-size:17px;padding:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px}
+label{display:block;font-size:14px;font-weight:500}
+label small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+input[type=number],select{width:100%;font:inherit;font-size:16px;min-height:44px;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input:disabled{opacity:.45}
+input[aria-invalid=true]{border-color:var(--coral);border-width:2px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--band)}
+.slip{position:sticky;top:16px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.res{background:var(--band);color:var(--bandink);padding:22px}
+.res .k{font-size:14px;opacity:.85;margin:0}
+.big{font-size:clamp(52px,8vw,72px);font-weight:700;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-weight:600;font-size:15px;padding:6px 12px;border-radius:999px;background:var(--bandink);color:var(--band)}
+.badge.on{background:var(--coral);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:18px 0 8px}
+.dots i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.22);transition:background .25s}
+.dots i.d{background:var(--coral)}
+.scale{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.22);margin:26px 0 6px}
+.scale .fill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--coral);transition:width .25s}
+.scale .thr{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--bandink)}
+.scale .thr span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+.sl{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
+.body{padding:18px 22px 22px;background:var(--bg)}
+.body h2{font-size:16px;margin:0 0 10px}
+.why{display:grid;gap:8px;margin:0 0 16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 86px 56px;gap:8px;align-items:center;font-size:14px}
+.bar{height:8px;border-radius:4px;background:var(--line);position:relative}
+.bar b{position:absolute;top:0;bottom:0;border-radius:4px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flag{background:var(--warn);color:var(--warnink);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 8px}
+.always{font-size:14px;color:var(--mut);margin:10px 0 0}
+.mobile{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.tabs button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--band);border-color:var(--band);color:var(--bandink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mut)}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
+.pt{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 10px;font:inherit;text-align:left;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:8px}
+.pt:hover{background:var(--field)}
+.pt[aria-current=true]{background:var(--field);box-shadow:inset 4px 0 0 var(--coral)}
+.pt .n{color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}
+.pt .who{font-weight:600;font-size:15px}
+.pt .who small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.pt .r{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.pt .r small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--warn);color:var(--warnink);margin-left:6px;vertical-align:1px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.mini{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.mini li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mini li span:last-child{color:var(--mut);text-align:right}
+.mini button{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.facts{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 16px}
+.facts td{padding:5px 0;border-bottom:1px solid var(--line)}
+.facts td+td{text-align:right;font-variant-numeric:tabular-nums}
+.who-h{font-size:18px;margin:0 0 4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.acts button{flex:1 1 160px;font:inherit;font-weight:600;font-size:15px;min-height:48px;border-radius:10px;cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+.acts .go{background:var(--band);border-color:var(--band);color:var(--bandink)}
+.dz{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 16px}
+.dz label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:400;font-size:15px}
+.dz input{width:20px;height:20px;accent-color:var(--band)}
+.muted{color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
+footer{max-width:1240px;margin:0 auto;font-size:14px;color:var(--mut)}
+footer table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+footer td{padding:4px 14px 4px 0;border-bottom:1px solid var(--line)}
+footer td+td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:inherit}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.slip{position:static}body.calc .slip{order:-1}
+ .mobile{display:flex;position:sticky;bottom:0;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--band);color:var(--bandink);font-weight:600;z-index:5}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dots{grid-template-columns:repeat(10,1fr)}.row{grid-template-columns:minmax(0,1fr) 60px 52px}}
+@media(prefers-reduced-motion:reduce){.dots i,.scale .fill{transition:none}}
+</style>
+<script type='text/javascript' nonce='jExZPsidoBMBtmcV81L2EQ==' src='https://13de5dc2-d149-469d-b788-790209b3a50c.frame.claudeusercontent.com/ewXHMRlC02Q69VaQ678u9cZvsJYNlVRXu4ZJT72groelo7Kn6MVNLvaq1kv8UAUYx9MyrHaEEnou4q7bPxeksi36QFtdDYtVvD4GVbcwwiwdp_o_nPTzqpIXzR5v26eWfa28Mc_Ron3eD6Xo9M-GFZ2h9lJB34c8E8-4AJcdfbVVjyh5jcrarA9ntSBaMeQ8UxiARviTGWyqRCv1Z4yhYFLB8Tj_jTtm9mUUlduI9C-Fju6OUiibpuZonvO2fqyXglBVESaGUeJPCsCiWCqS8utQ6EBgC4h4Y8nrQCzIkc5D0_yIDj7rthNDbtxstHbQ2SaNd9MEwPuE3zyjDFJ9mzNsF3kDsoxRTxUXaQYR0TGRbHdGWHDsRXuhmP8PRjrFQH5lTWYxoYoCdz_EtSybFpjS-Rs9VYUznH4efSy-hdxxDnjy8oayEnR0XoMl3lZ_kU2ZadxyEhVmOqrbL_qNVaTSI7nDzdhfCgYp8T88YwhhCXRSh35KnjbNfNWRnkLIFYKUxGTupADjwey-iNac8_-LO4WKSsF7lBNUuyZ62rKhOLScLH5dpQXGyZngyOejRocO0tTifX6-HrgzGcooxdR4bLy65ELRkju6I-QdUtM3gxfhmc7A6V64ELohMVYfX9LC5lQMZBWV4M-a9SSSRS6QgBgZY_DF6FMW0pmgVwiYYJucF4a_CszzDlqWggVaK4rb4FaujhpcOzSmpefzxA'></script></head>
+<body>
+<header class="band" style="max-width:1240px;margin:0 auto">
+<h1>Who should the palliative team see today?</h1>
+<p class="lede">The palliative team can see about 25 of every 100 patients. Each morning the model ranks everyone on day 3 by their risk of dying in hospital within 30 days; the team works down the top 25, and every decision stays with a clinician.</p>
+<div class="tabs" role="tablist"><button role="tab" id="tList" aria-selected="true">Today's worklist</button><button role="tab" id="tCalc" aria-selected="false">Score a new patient</button></div>
+</header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+<section id="vList">
+ <div class="stats">
+  <div><b id="sOn">25</b><span>on the worklist</span></div>
+  <div><b id="sAcc">0</b><span>going to talk</span></div>
+  <div><b id="sDis">0</b><span>dismissed</span></div>
+  <div><b id="sLeft">100</b><span>ward patients not yet decided</span></div>
+ </div>
+ <ol class="list" id="list"></ol>
+ <p class="note" style="margin-top:10px">100 real, de-identified patients from the project's sealed test set (SUPPORT2, 1989–1994), shown as one day's ward. What happened to them is not shown.</p>
+ <details id="decided"><summary>Decisions today</summary><div id="decidedBody"></div></details>
+ <details id="others"><summary>Refer a patient who is not on the list</summary>
+  <p class="muted" style="margin:8px 0 0">Any clinician can refer a patient the score does not flag. Referrals go straight to "going to talk" and do not push anyone off the list.</p>
+  <ul class="mini" id="otherList"></ul>
+ </details>
+ <p style="margin:14px 0 0"><button type="button" class="btn" id="reset">Start the day again</button></p>
+</section>
+
+<form id="f" autocomplete="off" hidden="">
+ <div class="presets" id="presets"></div>
+ <p class="note">Example patients are made up, for demonstration only.</p>
+
+ <fieldset><legend>Patient</legend><div class="grid">
+  <label>Age <small>years</small><input type="number" id="age" step="1" min="18" max="110"></label>
+  <label>Sex<select id="sex"><option value="female">Female</option><option value="male">Male</option></select></label>
+  <label>Other illnesses <small>number of comorbidities</small><input type="number" id="num_co" step="1" min="0" max="9"></label>
+  <label>Days in hospital before study entry<input type="number" id="hday" step="1" min="1"></label>
+  <label>Diabetes<select id="diabetes"><option value="no">No</option><option value="yes">Yes</option></select></label>
+  <label>Dementia<select id="dementia"><option value="no">No</option><option value="yes">Yes</option></select></label>
+ </div></fieldset>
+
+ <fieldset><legend>Diagnosis</legend><div class="grid">
+  <label style="grid-column:1/-1">Main disease group<select id="dzgroup">
+   <option value="ARF/MOSF w/Sepsis">Respiratory or multi-organ failure with sepsis</option>
+   <option value="MOSF w/Malig">Multi-organ failure with cancer</option>
+   <option value="Coma">Coma</option>
+   <option value="CHF">Heart failure</option>
+   <option value="COPD">COPD</option>
+   <option value="Cirrhosis">Cirrhosis</option>
+   <option value="Lung Cancer">Lung cancer</option>
+   <option value="Colon Cancer">Colon cancer</option>
+  </select></label>
+  <label>Cancer status<select id="ca"><option value="no">No cancer</option><option value="yes">Cancer, not spread</option><option value="metastatic">Metastatic cancer</option></select></label>
+ </div></fieldset>
+
+ <fieldset><legend>Acute severity on day 3</legend><div class="grid">
+  <label>APACHE III physiology score <small>0–143; typical 34</small><input type="number" id="aps" step="1" min="0" max="143"></label>
+  <label>Coma score <small>0 awake – 100 deep coma</small><input type="number" id="scoma" step="1" min="0" max="100"></label>
+ </div></fieldset>
+
+ <fieldset><legend>Vital signs</legend><div class="grid">
+  <label>Mean blood pressure <small>mmHg</small><input type="number" id="meanbp" step="1"></label>
+  <label>Heart rate <small>per minute</small><input type="number" id="hrt" step="1"></label>
+  <label>Respiratory rate <small>per minute</small><input type="number" id="resp" step="1"></label>
+  <label>Temperature <small>°C</small><input type="number" id="temp" step="0.1"></label>
+ </div></fieldset>
+
+ <fieldset><legend>Blood gas and labs</legend><div class="grid">
+  <label>PaO2/FiO2 ratio<input type="number" id="pafi" step="1"></label>
+  <label>pH<input type="number" id="ph" step="0.01"></label>
+  <label>White cells <small>×1000/µL</small><input type="number" id="wblc" step="0.1"></label>
+  <label>Albumin <small>g/dL</small><input type="number" id="alb" step="0.1"></label>
+  <label>Bilirubin <small>mg/dL</small><input type="number" id="bili" step="0.1"></label>
+  <label>Creatinine <small>mg/dL</small><input type="number" id="crea" step="0.1"></label>
+  <label>Sodium <small>mmol/L</small><input type="number" id="sod" step="1"></label>
+  <label>Glucose <small>mg/dL</small><input type="number" id="glucose" step="1"></label>
+  <label>Urea (BUN) <small>mg/dL</small><input type="number" id="bun" step="1"></label>
+  <label>Urine output <small>mL per day</small><input type="number" id="urine" step="10"></label>
+ </div></fieldset>
+
+ <fieldset><legend>Daily function</legend><div class="grid">
+  <label class="check" style="grid-column:1/-1"><input type="checkbox" id="noint"> Patient could not do the interview (too unwell to answer)</label>
+  <label>Patient-reported daily activities needing help <small>0–7</small><input type="number" id="adlp" step="1" min="0" max="7"></label>
+  <label>Family-reported daily activities needing help <small>0–7</small><input type="number" id="adls" step="1" min="0" max="7"></label>
+ </div></fieldset>
+ <p style="margin:18px 0 0"><button type="button" class="btn" id="clear">Clear all</button></p>
+</form>
+
+<aside class="slip" aria-live="polite">
+ <div class="res">
+  <p class="k">Risk of dying in hospital within 30 days</p>
+  <div class="big" id="pct">–</div>
+  <span class="badge" id="badge">–</span>
+  <div class="scale"><div class="fill" id="fill"></div><div class="thr" id="thr"><span>Alert at 31%</span></div></div>
+  <div class="sl"><span>0%</span><span id="rank"></span><span>100%</span></div>
+  <div class="dots" id="dots"></div>
+  <p class="k" id="dotsTxt"></p>
+ </div>
+ <div class="body">
+  <div id="ptBox">
+   <h2 class="who-h" id="ptName"></h2>
+   <p class="muted" id="ptSub" style="margin:0 0 12px"></p>
+   <div class="acts" id="acts"><button type="button" class="go" id="bAcc">Going to talk to them</button><button type="button" id="bDis">Dismiss</button></div>
+   <p class="flag" id="doneMsg" hidden=""></p>
+   <div class="dz" id="dz" hidden="">
+    <strong>Why dismiss this alert?</strong>
+    <label><input type="radio" name="why" value="Already under palliative care"> Already under palliative care</label>
+    <label><input type="radio" name="why" value="Patient or family declined"> Patient or family declined</label>
+    <label><input type="radio" name="why" value="Not appropriate now (clinical judgement)"> Not appropriate now (clinical judgement)</label>
+    <label><input type="radio" name="why" value="Other"> Other</label>
+    <div class="acts" style="margin:8px 0 0"><button type="button" class="go" id="bDisOk" disabled="">Confirm dismissal</button><button type="button" id="bDisNo">Cancel</button></div>
+   </div>
+   <table class="facts" id="facts"></table>
+  </div>
+  <h2>What moves this patient's risk most</h2>
+  <div class="why" id="why"></div>
+  <div id="flags"></div>
+  <p class="always">An alert is an offer to talk about goals of care within 48 hours. It never limits treatment, and any clinician can refer a patient the score does not flag.</p>
+ </div>
+</aside>
+</div>
+</main>
+
+<div class="mobile" aria-hidden="true"><span>30-day risk <span id="mPct">–</span></span><span id="mBadge">–</span></div>
+
+<footer class="band">
+<strong>How well the model works</strong> (sealed test set, 1,752 patients, opened once)
+<table>
+<tr><td>Ranks a patient who died above one who survived</td><td>85 in 100 (AUROC 0.847)</td></tr>
+<tr><td>Average predicted vs observed 30-day deaths</td><td>21.8% vs 21.6%</td></tr>
+<tr><td>Alerts per 100 patients at the 31.3% threshold</td><td>26</td></tr>
+<tr><td>In-hospital deaths reached by an alert</td><td>65%</td></tr>
+<tr><td>Deaths reached in cancer / heart, lung or liver disease</td><td>41% / 39%</td></tr>
+</table>
+<p>Logistic regression on 26 day-3 variables, trained on 5,254 SUPPORT2 patients (5 US teaching hospitals, 1989–1994). Empty boxes are filled with the training median, plus a "not measured" flag where the model uses one. The 31.3% threshold matches a palliative team capacity of 25 consults per 100 patients. "What moves this risk" compares this patient with an average patient for each group of inputs; it describes how the model works, not what causes death.</p>
+<p><strong>Educational demonstration, not for clinical use.</strong> The data are over 30 years old and from one country; the model needs local validation before any real use. Source: <a href="https://github.com/marianaserranoc/ai4hc-support2-survival">ai4hc-support2-survival</a>.</p>
+</footer>
+
+<script>
+{
+const P = {"num": ["age", "num_co", "hday", "scoma", "aps", "meanbp", "hrt", "resp", "temp", "pafi", "wblc", "alb", "bili", "crea", "sod", "ph", "glucose", "bun", "urine", "adlp", "adls"], "median": {"age": 64.924, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 34.0, "meanbp": 78.0, "hrt": 100.0, "resp": 24.0, "temp": 36.7969, "pafi": 223.7812, "wblc": 10.5996, "alb": 2.8999, "bili": 0.8999, "crea": 1.2, "sod": 137.0, "ph": 7.4297, "glucose": 133.0, "bun": 24.0, "urine": 1977.0, "adlp": 0.0, "adls": 1.0}, "indicators": ["meanbp", "hrt", "resp", "pafi", "wblc", "alb", "bili", "crea", "ph", "glucose", "bun", "urine", "adlp", "adls"], "scale_mean": [62.58779, 1.866388, 4.387324, 11.278074, 37.449182, 85.246003, 98.728473, 23.399886, 37.129432, 234.477321, 12.502691, 2.9206, 2.085171, 1.763102, 137.622383, 7.420423, 146.330605, 28.367472, 2085.2162, 0.443281, 1.441568, 0.003045, 0.00552, 0.004568, 0.257899, 0.025695, 0.378378, 0.289113, 0.007233, 0.253711, 0.487248, 0.467453, 0.520746, 0.622764, 0.301485], "scale_sd": [15.483691, 1.335598, 9.038037, 23.201763, 19.302798, 27.164811, 30.239998, 9.4426, 1.262727, 93.61771, 9.666855, 0.626014, 4.517785, 1.683436, 6.044071, 0.069006, 63.236086, 19.804999, 1013.95266, 1.219886, 1.874618, 0.0551, 0.074089, 0.067432, 0.437478, 0.158223, 0.484983, 0.453351, 0.084736, 0.435134, 0.499837, 0.49894, 0.499569, 0.484695, 0.458903], "cat": {"sex": {"levels": ["female", "male"], "dropped": "female"}, "dzgroup": {"levels": ["ARF/MOSF w/Sepsis", "CHF", "COPD", "Cirrhosis", "Colon Cancer", "Coma", "Lung Cancer", "MOSF w/Malig"], "dropped": "ARF/MOSF w/Sepsis"}, "diabetes": {"levels": ["no", "yes"], "dropped": "no"}, "dementia": {"levels": ["no", "yes"], "dropped": "no"}, "ca": {"levels": ["metastatic", "no", "yes"], "dropped": "metastatic"}}, "names": ["age", "num_co", "hday", "scoma", "aps", "meanbp", "hrt", "resp", "temp", "pafi", "wblc", "alb", "bili", "crea", "sod", "ph", "glucose", "bun", "urine", "adlp", "adls", "missingindicator_meanbp", "missingindicator_hrt", "missingindicator_resp", "missingindicator_pafi", "missingindicator_wblc", "missingindicator_alb", "missingindicator_bili", "missingindicator_crea", "missingindicator_ph", "missingindicator_glucose", "missingindicator_bun", "missingindicator_urine", "missingindicator_adlp", "missingindicator_adls", "sex_male", "dzgroup_CHF", "dzgroup_COPD", "dzgroup_Cirrhosis", "dzgroup_Colon Cancer", "dzgroup_Coma", "dzgroup_Lung Cancer", "dzgroup_MOSF w/Malig", "diabetes_yes", "dementia_yes", "ca_no", "ca_yes"], "coef": [0.270939, 0.023747, 0.05255, 0.320517, 0.874526, -0.036963, 0.105176, -0.016546, -0.042114, -0.056712, -0.047193, -0.037483, 0.149293, -0.106089, -0.115466, -0.087386, 0.024568, -0.025002, -0.052425, 0.213085, 0.059913, 0.022762, -0.107887, 0.07046, 0.017794, -0.038224, 0.092381, 0.052458, -0.008353, -0.039903, 0.049645, 0.033113, 0.019092, 0.777993, 0.112098, 0.043817, -0.498059, -0.363219, 0.284755, -0.23436, 0.922639, 0.168087, 0.629271, -0.323419, -0.039223, -0.228673, -0.077834], "intercept": -1.7131765684804208, "train_mean": [0.0, -0.0, 0.0, -0.0, -0.0, 0.0, -0.0, -0.0, 0.0, -0.0, 0.0, 0.0, 0.0, -0.0, -0.0, 0.0, 0.0, -0.0, 0.0, -0.0, -0.0, 0.0, -0.0, 0.0, 0.0, 0.0, -0.0, -0.0, 0.0, -0.0, -0.0, 0.0, 0.0, -0.0, -0.0, 0.55748, 0.150171, 0.108298, 0.05729, 0.057099, 0.063, 0.094024, 0.076513, 0.192044, 0.03445, 0.658736, 0.141226], "threshold": 0.3129, "pct": [0.00167, 0.00656, 0.00797, 0.009, 0.01009, 0.01083, 0.01211, 0.01317, 0.01415, 0.01528, 0.01631, 0.01727, 0.01839, 0.01945, 0.02063, 0.02173, 0.02286, 0.02416, 0.02544, 0.0268, 0.02848, 0.02982, 0.03157, 0.03302, 0.03495, 0.03769, 0.04018, 0.04201, 0.0447, 0.04766, 0.05009, 0.0539, 0.05698, 0.06012, 0.06286, 0.06644, 0.06938, 0.07369, 0.07685, 0.08039, 0.08487, 0.08849, 0.09223, 0.09556, 0.0995, 0.10417, 0.10811, 0.11159, 0.11577, 0.12162, 0.12578, 0.13078, 0.13571, 0.1405, 0.14509, 0.15092, 0.15577, 0.16282, 0.16855, 0.17477, 0.18148, 0.18872, 0.19485, 0.20198, 0.2092, 0.21728, 0.22437, 0.23416, 0.24348, 0.25414, 0.26419, 0.27275, 0.28348, 0.2966, 0.30911, 0.32047, 0.33315, 0.34589, 0.35889, 0.37831, 0.39567, 0.41258, 0.42931, 0.44643, 0.45956, 0.47789, 0.49548, 0.51578, 0.53213, 0.55989, 0.57959, 0.61076, 0.63658, 0.666, 0.69348, 0.73188, 0.76176, 0.808, 0.84612, 0.91297, 0.98918], "top10": 0.5795931226477495};
+const NUM = P.num, IND = P.indicators, CAT = ["sex","dzgroup","diabetes","dementia","ca"];
+const PRESETS = {
+ "Respiratory failure, very unwell": {age:71,sex:"female",num_co:2,hday:2,diabetes:"no",dementia:"no",dzgroup:"ARF/MOSF w/Sepsis",ca:"no",aps:64,scoma:9,meanbp:62,hrt:118,resp:30,temp:38.4,pafi:150,ph:7.31,wblc:18,alb:2.4,bili:1.8,crea:2.1,sod:134,glucose:"",bun:40,urine:"",noint:true,adlp:"",adls:3},
+ "Coma after stroke": {age:78,sex:"male",num_co:1,hday:1,diabetes:"no",dementia:"no",dzgroup:"Coma",ca:"no",aps:48,scoma:55,meanbp:88,hrt:96,resp:22,temp:37.6,pafi:260,ph:7.42,wblc:11,alb:"",bili:"",crea:1.1,sod:141,glucose:150,bun:22,urine:"",noint:true,adlp:"",adls:5},
+ "COPD flare, improving": {age:68,sex:"male",num_co:3,hday:1,diabetes:"no",dementia:"no",dzgroup:"COPD",ca:"no",aps:28,scoma:0,meanbp:84,hrt:98,resp:24,temp:37.0,pafi:240,ph:7.38,wblc:9.5,alb:3.2,bili:0.6,crea:1.0,sod:139,glucose:120,bun:18,urine:"",noint:false,adlp:2,adls:2},
+ "Metastatic lung cancer": {age:63,sex:"female",num_co:1,hday:3,diabetes:"no",dementia:"no",dzgroup:"Lung Cancer",ca:"metastatic",aps:36,scoma:0,meanbp:76,hrt:104,resp:24,temp:37.3,pafi:"",ph:"",wblc:12,alb:2.6,bili:0.8,crea:0.9,sod:131,glucose:"",bun:20,urine:"",noint:false,adlp:3,adls:3}
+};
+const GROUPS = [
+ ["Acute severity (APACHE III)", n=>n==="aps"],
+ ["Coma score", n=>n==="scoma"],
+ ["Patient's own function interview", n=>n.endsWith("adlp")],
+ ["Family-reported function", n=>n.endsWith("adls")],
+ ["Diagnosis", n=>n.startsWith("dzgroup_")],
+ ["Cancer status", n=>n.startsWith("ca_")],
+ ["Age", n=>n==="age"],
+ ["Sex", n=>n.startsWith("sex_")],
+ ["Other illnesses", n=>["num_co","diabetes_yes","dementia_yes"].includes(n)],
+ ["Days in hospital before entry", n=>n==="hday"],
+ ["Vital signs", n=>/(meanbp|hrt|resp|temp)$/.test(n)],
+ ["Blood gas", n=>/(pafi|ph)$/.test(n)],
+ ["Lab values", n=>/(wblc|alb|bili|crea|sod|glucose|bun|urine)$/.test(n)]
+];
+const RANGE = {age:[18,110],num_co:[0,9],hday:[1,400],aps:[0,143],scoma:[0,100],meanbp:[10,250],hrt:[10,300],resp:[2,90],temp:[30,44],pafi:[10,900],wblc:[0.05,200],alb:[0.3,7],bili:[0,80],crea:[0.05,25],sod:[100,190],ph:[6.5,8.0],glucose:[10,2000],bun:[0.5,300],urine:[0,15000],adlp:[0,7],adls:[0,7]};
+const LABEL = {age:"Age",num_co:"Other illnesses",hday:"Days in hospital before entry",aps:"APACHE III",scoma:"Coma score",meanbp:"Mean blood pressure",hrt:"Heart rate",resp:"Respiratory rate",temp:"Temperature",pafi:"PaO2/FiO2",wblc:"White cells",alb:"Albumin",bili:"Bilirubin",crea:"Creatinine",sod:"Sodium",ph:"pH",glucose:"Glucose",bun:"Urea",urine:"Urine output",adlp:"Patient-reported activities",adls:"Family-reported activities"};
+let BAD = [];
+const $ = id => document.getElementById(id);
+const sig = x => 1/(1+Math.exp(-x));
+const dots = $("dots"); dots.innerHTML = Array.from({length:100},()=>"<i></i>").join("");
+
+const WARD = [{"age": 64.85, "num_co": 3.0, "hday": 4.0, "scoma": 44.0, "aps": 55.0, "meanbp": 54.0, "hrt": 111.0, "resp": 30.0, "temp": 35.0, "pafi": 300.0, "wblc": 12.4, "alb": 2.7, "bili": 1.6, "crea": 2.8, "sod": 142.0, "ph": 7.41, "glucose": null, "bun": null, "urine": null, "adlp": 5.0, "adls": 5.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 6082}, {"age": 63.87, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 13.0, "meanbp": 82.0, "hrt": 60.0, "resp": 20.0, "temp": 35.8, "pafi": null, "wblc": 15.7, "alb": null, "bili": 0.4, "crea": 1.0, "sod": 143.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "Colon Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 3733}, {"age": 96.02, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 16.0, "meanbp": 52.0, "hrt": 63.0, "resp": 10.0, "temp": 38.59, "pafi": 70.0, "wblc": 11.8, "alb": 2.6, "bili": 0.5, "crea": 1.6, "sod": 136.0, "ph": 7.47, "glucose": 270.0, "bun": 35.0, "urine": 2215.0, "adlp": 0.0, "adls": 1.0, "sex": "male", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 2461}, {"age": 77.31, "num_co": 1.0, "hday": 6.0, "scoma": 0.0, "aps": 84.0, "meanbp": 131.0, "hrt": 160.0, "resp": 27.0, "temp": 39.0, "pafi": 222.0, "wblc": 11.9, "alb": null, "bili": 0.5, "crea": 1.2, "sod": 147.0, "ph": 7.47, "glucose": 127.0, "bun": 26.0, "urine": 1239.0, "adlp": 5.0, "adls": 6.0, "sex": "male", "dzgroup": "MOSF w/Malig", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 3202}, {"age": 60.89, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 16.0, "meanbp": 103.0, "hrt": 64.0, "resp": 24.0, "temp": 35.59, "pafi": 252.0, "wblc": 13.9, "alb": null, "bili": null, "crea": 1.2, "sod": 137.0, "ph": 7.45, "glucose": null, "bun": null, "urine": null, "adlp": 2.0, "adls": null, "sex": "female", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4252}, {"age": 44.93, "num_co": 3.0, "hday": 22.0, "scoma": 0.0, "aps": 82.0, "meanbp": 60.0, "hrt": 61.0, "resp": 28.0, "temp": 36.2, "pafi": 195.0, "wblc": 13.2, "alb": 2.6, "bili": 1.1, "crea": 0.5, "sod": 134.0, "ph": 7.36, "glucose": 94.0, "bun": 16.0, "urine": 1490.0, "adlp": 0.0, "adls": 2.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "yes", "id": 6792}, {"age": 75.05, "num_co": 2.0, "hday": 1.0, "scoma": 26.0, "aps": 29.0, "meanbp": 125.0, "hrt": 131.0, "resp": 26.0, "temp": 36.7, "pafi": 400.0, "wblc": 25.8, "alb": 2.2, "bili": 5.2, "crea": 2.6, "sod": 146.0, "ph": 7.3, "glucose": 191.0, "bun": 87.0, "urine": 4825.0, "adlp": null, "adls": 5.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 7055}, {"age": 42.24, "num_co": 2.0, "hday": 2.0, "scoma": 0.0, "aps": 83.0, "meanbp": 63.0, "hrt": 70.0, "resp": 32.0, "temp": 37.9, "pafi": 196.66, "wblc": null, "alb": 2.0, "bili": null, "crea": 0.8, "sod": 135.0, "ph": 7.4, "glucose": 103.0, "bun": 8.0, "urine": 4150.0, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 5333}, {"age": 76.2, "num_co": 4.0, "hday": 40.0, "scoma": 26.0, "aps": 66.0, "meanbp": 74.0, "hrt": 110.0, "resp": 10.0, "temp": 38.8, "pafi": 171.41, "wblc": null, "alb": null, "bili": null, "crea": 0.9, "sod": 141.0, "ph": 7.47, "glucose": 161.0, "bun": 28.0, "urine": 2375.0, "adlp": null, "adls": 1.0, "sex": "male", "dzgroup": "MOSF w/Malig", "diabetes": "yes", "dementia": "no", "ca": "yes", "id": 8681}, {"age": 74.56, "num_co": 0.0, "hday": 1.0, "scoma": 0.0, "aps": 33.0, "meanbp": 103.0, "hrt": 116.0, "resp": 26.0, "temp": 36.8, "pafi": 211.41, "wblc": 8.2, "alb": 3.3, "bili": null, "crea": 8.2, "sod": 133.0, "ph": 7.33, "glucose": 184.0, "bun": 103.0, "urine": 1260.0, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4437}, {"age": 66.04, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 12.0, "meanbp": 79.0, "hrt": 80.0, "resp": 16.0, "temp": 36.8, "pafi": null, "wblc": 11.5, "alb": null, "bili": null, "crea": 1.4, "sod": 135.0, "ph": null, "glucose": null, "bun": 15.0, "urine": 5250.0, "adlp": 1.0, "adls": 0.0, "sex": "male", "dzgroup": "Lung Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 861}, {"age": 65.72, "num_co": 3.0, "hday": 1.0, "scoma": 37.0, "aps": 31.0, "meanbp": 65.0, "hrt": 140.0, "resp": 15.0, "temp": 39.5, "pafi": 182.22, "wblc": 14.2, "alb": 1.8, "bili": 3.0, "crea": 0.5, "sod": 141.0, "ph": 7.39, "glucose": 236.0, "bun": 8.0, "urine": 3835.0, "adlp": null, "adls": 1.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 1568}, {"age": 61.44, "num_co": 2.0, "hday": 5.0, "scoma": 0.0, "aps": 55.0, "meanbp": 63.0, "hrt": 126.0, "resp": 22.0, "temp": 39.2, "pafi": 166.0, "wblc": 21.7, "alb": 1.4, "bili": 2.5, "crea": 1.0, "sod": 149.0, "ph": 7.42, "glucose": 108.0, "bun": 15.0, "urine": 2063.0, "adlp": 0.0, "adls": null, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 8450}, {"age": 85.0, "num_co": 2.0, "hday": 1.0, "scoma": 100.0, "aps": 23.0, "meanbp": 119.0, "hrt": 82.0, "resp": 20.0, "temp": 38.4, "pafi": 487.5, "wblc": 14.0, "alb": null, "bili": null, "crea": 1.4, "sod": 133.0, "ph": 7.43, "glucose": 170.0, "bun": 20.0, "urine": 850.0, "adlp": null, "adls": null, "sex": "male", "dzgroup": "Coma", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 914}, {"age": 73.53, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 6.0, "meanbp": 97.0, "hrt": 140.0, "resp": 28.0, "temp": 36.59, "pafi": 226.66, "wblc": 16.3, "alb": null, "bili": null, "crea": 0.6, "sod": 137.0, "ph": 7.53, "glucose": null, "bun": 3.0, "urine": 2416.0, "adlp": null, "adls": null, "sex": "female", "dzgroup": "COPD", "diabetes": "no", "dementia": "no", "ca": "no", "id": 1519}, {"age": 70.35, "num_co": 1.0, "hday": 48.0, "scoma": 9.0, "aps": 37.0, "meanbp": 83.0, "hrt": 80.0, "resp": 35.0, "temp": 35.59, "pafi": 366.62, "wblc": 7.0, "alb": null, "bili": 0.4, "crea": 1.2, "sod": 136.0, "ph": 7.43, "glucose": 107.0, "bun": 14.0, "urine": 2980.0, "adlp": 1.0, "adls": 1.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 2770}, {"age": 88.29, "num_co": 0.0, "hday": 1.0, "scoma": 0.0, "aps": 49.0, "meanbp": 61.0, "hrt": 65.0, "resp": 20.0, "temp": 36.09, "pafi": null, "wblc": 3.7, "alb": 4.1, "bili": 2.0, "crea": 1.1, "sod": 132.0, "ph": null, "glucose": 176.0, "bun": 35.0, "urine": 850.0, "adlp": null, "adls": 0.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 8890}, {"age": 73.8, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 31.0, "meanbp": 73.0, "hrt": 76.0, "resp": 20.0, "temp": 36.2, "pafi": 342.81, "wblc": 8.8, "alb": 2.0, "bili": 1.7, "crea": 0.8, "sod": 133.0, "ph": 7.43, "glucose": 127.0, "bun": 20.0, "urine": 2730.0, "adlp": 2.0, "adls": 0.0, "sex": "female", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 7059}, {"age": 38.88, "num_co": 4.0, "hday": 12.0, "scoma": 0.0, "aps": 41.0, "meanbp": 112.0, "hrt": 125.0, "resp": 14.0, "temp": 38.2, "pafi": 155.0, "wblc": 12.3, "alb": null, "bili": 0.9, "crea": 2.3, "sod": 142.0, "ph": 7.51, "glucose": 291.0, "bun": null, "urine": 1405.0, "adlp": null, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 988}, {"age": 51.19, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 39.0, "meanbp": 120.0, "hrt": 140.0, "resp": 20.0, "temp": 39.5, "pafi": null, "wblc": 11.4, "alb": null, "bili": 0.3, "crea": 1.7, "sod": 135.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "Colon Cancer", "diabetes": "yes", "dementia": "no", "ca": "metastatic", "id": 708}, {"age": 78.57, "num_co": 1.0, "hday": 16.0, "scoma": 26.0, "aps": 31.0, "meanbp": 101.0, "hrt": 72.0, "resp": 26.0, "temp": 36.3, "pafi": 144.88, "wblc": 12.0, "alb": 3.4, "bili": 1.7, "crea": 1.4, "sod": 140.0, "ph": 7.48, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 8025}, {"age": 58.26, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 35.0, "meanbp": 77.0, "hrt": 100.0, "resp": 24.0, "temp": 36.2, "pafi": 423.75, "wblc": 13.6, "alb": 2.5, "bili": 1.6, "crea": 1.9, "sod": 133.0, "ph": 7.41, "glucose": null, "bun": null, "urine": null, "adlp": 5.0, "adls": 5.0, "sex": "male", "dzgroup": "MOSF w/Malig", "diabetes": "yes", "dementia": "no", "ca": "metastatic", "id": 5955}, {"age": 76.26, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 32.0, "meanbp": 74.0, "hrt": 96.0, "resp": 30.0, "temp": 36.4, "pafi": 266.62, "wblc": 9.3, "alb": null, "bili": 1.1, "crea": 1.2, "sod": 141.0, "ph": 7.4, "glucose": null, "bun": null, "urine": null, "adlp": 1.0, "adls": 2.0, "sex": "male", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 51}, {"age": 62.45, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 19.0, "meanbp": 106.0, "hrt": 126.0, "resp": 24.0, "temp": 36.4, "pafi": 261.88, "wblc": 6.7, "alb": 3.9, "bili": 0.5, "crea": 1.1, "sod": 139.0, "ph": 7.45, "glucose": null, "bun": null, "urine": null, "adlp": 1.0, "adls": 0.0, "sex": "male", "dzgroup": "COPD", "diabetes": "no", "dementia": "no", "ca": "no", "id": 6473}, {"age": 46.73, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 11.0, "meanbp": 107.0, "hrt": 96.0, "resp": 20.0, "temp": 37.3, "pafi": null, "wblc": 7.5, "alb": null, "bili": 0.9, "crea": 1.1, "sod": 134.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 0.0, "sex": "male", "dzgroup": "Colon Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 3676}, {"age": 83.81, "num_co": 1.0, "hday": 10.0, "scoma": 0.0, "aps": 25.0, "meanbp": 111.0, "hrt": 109.0, "resp": 28.0, "temp": 36.5, "pafi": 206.09, "wblc": 5.5, "alb": 2.6, "bili": 0.8, "crea": 1.4, "sod": 137.0, "ph": 7.44, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 0.0, "sex": "female", "dzgroup": "MOSF w/Malig", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 6475}, {"age": 24.93, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 39.0, "meanbp": 51.0, "hrt": 46.0, "resp": 10.0, "temp": 35.7, "pafi": 87.56, "wblc": 21.0, "alb": null, "bili": null, "crea": 0.5, "sod": 135.0, "ph": 7.46, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 6.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 5841}, {"age": 46.79, "num_co": 4.0, "hday": 15.0, "scoma": 44.0, "aps": 61.0, "meanbp": 105.0, "hrt": 120.0, "resp": 10.0, "temp": 37.8, "pafi": 435.0, "wblc": 7.2, "alb": 2.9, "bili": 24.0, "crea": 3.5, "sod": 145.0, "ph": 7.48, "glucose": 180.0, "bun": 72.0, "urine": 4645.0, "adlp": null, "adls": 6.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 1103}, {"age": 83.51, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 18.0, "meanbp": 103.0, "hrt": 60.0, "resp": 20.0, "temp": 36.09, "pafi": null, "wblc": 6.9, "alb": 4.4, "bili": 0.7, "crea": 1.2, "sod": 138.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": 1.0, "adls": 0.0, "sex": "female", "dzgroup": "Colon Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 2112}, {"age": 30.02, "num_co": 0.0, "hday": 2.0, "scoma": 0.0, "aps": 16.0, "meanbp": 97.0, "hrt": 110.0, "resp": 12.0, "temp": 38.59, "pafi": 267.5, "wblc": 4.9, "alb": 3.1, "bili": 5.8, "crea": 1.1, "sod": 141.0, "ph": 7.44, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 478}, {"age": 77.21, "num_co": 2.0, "hday": 25.0, "scoma": 44.0, "aps": 56.0, "meanbp": 40.0, "hrt": null, "resp": 8.0, "temp": 37.9, "pafi": 102.0, "wblc": 6.6, "alb": null, "bili": null, "crea": 2.7, "sod": 144.0, "ph": 7.39, "glucose": 153.0, "bun": 46.0, "urine": 2010.0, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "MOSF w/Malig", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 4953}, {"age": 48.92, "num_co": 1.0, "hday": 5.0, "scoma": 0.0, "aps": 59.0, "meanbp": 135.0, "hrt": 65.0, "resp": 12.0, "temp": 36.3, "pafi": 326.62, "wblc": 6.5, "alb": null, "bili": null, "crea": 0.8, "sod": 144.0, "ph": 7.38, "glucose": 93.0, "bun": 5.0, "urine": 2425.0, "adlp": 1.0, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 5520}, {"age": 58.31, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 27.0, "meanbp": 71.0, "hrt": 76.0, "resp": 24.0, "temp": 35.8, "pafi": 195.0, "wblc": 10.4, "alb": 2.9, "bili": 2.3, "crea": 1.6, "sod": 134.0, "ph": 7.43, "glucose": 98.0, "bun": 54.0, "urine": 1990.0, "adlp": 0.0, "adls": 0.0, "sex": "male", "dzgroup": "Cirrhosis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 7138}, {"age": 54.58, "num_co": 5.0, "hday": 1.0, "scoma": 0.0, "aps": 34.0, "meanbp": 69.0, "hrt": 115.0, "resp": 24.0, "temp": 35.0, "pafi": 289.0, "wblc": 14.1, "alb": 2.5, "bili": 1.3, "crea": 1.4, "sod": 134.0, "ph": 7.41, "glucose": null, "bun": null, "urine": null, "adlp": 1.0, "adls": null, "sex": "male", "dzgroup": "CHF", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 6125}, {"age": 75.05, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 37.0, "meanbp": 97.0, "hrt": 56.0, "resp": 20.0, "temp": 36.3, "pafi": 320.0, "wblc": 3.6, "alb": 3.2, "bili": null, "crea": 0.9, "sod": 141.0, "ph": 7.4, "glucose": 89.0, "bun": 26.0, "urine": 725.0, "adlp": 2.0, "adls": 1.0, "sex": "female", "dzgroup": "COPD", "diabetes": "no", "dementia": "no", "ca": "no", "id": 2947}, {"age": 66.91, "num_co": 1.0, "hday": 5.0, "scoma": 0.0, "aps": 31.0, "meanbp": 103.0, "hrt": 103.0, "resp": 30.0, "temp": 36.8, "pafi": 247.5, "wblc": 7.7, "alb": 2.7, "bili": 0.9, "crea": 1.8, "sod": 133.0, "ph": 7.41, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 0.0, "sex": "female", "dzgroup": "MOSF w/Malig", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 6552}, {"age": 70.81, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 27.0, "meanbp": 120.0, "hrt": 83.0, "resp": 24.0, "temp": 35.8, "pafi": 247.59, "wblc": 8.2, "alb": null, "bili": 0.7, "crea": 0.8, "sod": 138.0, "ph": 7.41, "glucose": 84.0, "bun": 13.0, "urine": null, "adlp": 0.0, "adls": 0.0, "sex": "male", "dzgroup": "COPD", "diabetes": "no", "dementia": "no", "ca": "no", "id": 9013}, {"age": 70.12, "num_co": 2.0, "hday": 2.0, "scoma": 9.0, "aps": 63.0, "meanbp": 62.0, "hrt": 70.0, "resp": 32.0, "temp": 36.4, "pafi": 155.0, "wblc": 13.9, "alb": null, "bili": null, "crea": 0.7, "sod": 132.0, "ph": 7.45, "glucose": 85.0, "bun": 19.0, "urine": 2980.0, "adlp": null, "adls": 0.0, "sex": "female", "dzgroup": "MOSF w/Malig", "diabetes": "yes", "dementia": "no", "ca": "metastatic", "id": 5302}, {"age": 52.12, "num_co": 1.0, "hday": 3.0, "scoma": 0.0, "aps": 43.0, "meanbp": 53.0, "hrt": 60.0, "resp": 24.0, "temp": 36.59, "pafi": 161.22, "wblc": 6.5, "alb": 2.8, "bili": null, "crea": 0.7, "sod": 135.0, "ph": 7.47, "glucose": 99.0, "bun": 7.0, "urine": 1275.0, "adlp": null, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 2906}, {"age": 69.04, "num_co": 2.0, "hday": 1.0, "scoma": 26.0, "aps": 63.0, "meanbp": 62.0, "hrt": 66.0, "resp": 39.0, "temp": 36.59, "pafi": 147.5, "wblc": 13.8, "alb": 2.5, "bili": 2.5, "crea": 2.1, "sod": 145.0, "ph": 7.17, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 6.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4125}, {"age": 74.73, "num_co": 5.0, "hday": 1.0, "scoma": 0.0, "aps": 54.0, "meanbp": 119.0, "hrt": 118.0, "resp": 11.0, "temp": 36.8, "pafi": 238.09, "wblc": 14.0, "alb": 1.9, "bili": 0.6, "crea": 1.2, "sod": 113.0, "ph": 7.35, "glucose": 1092.0, "bun": 35.0, "urine": 2370.0, "adlp": null, "adls": 3.0, "sex": "male", "dzgroup": "COPD", "diabetes": "yes", "dementia": "no", "ca": "yes", "id": 3002}, {"age": 82.71, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 40.0, "meanbp": 160.0, "hrt": 55.0, "resp": 16.0, "temp": 38.2, "pafi": 210.0, "wblc": 19.0, "alb": null, "bili": null, "crea": 1.1, "sod": 142.0, "ph": 7.49, "glucose": 185.0, "bun": 14.0, "urine": 3480.0, "adlp": null, "adls": 7.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 5019}, {"age": 38.46, "num_co": 3.0, "hday": 22.0, "scoma": 0.0, "aps": 21.0, "meanbp": 82.0, "hrt": 122.0, "resp": 22.0, "temp": 38.0, "pafi": 403.31, "wblc": 13.0, "alb": 3.3, "bili": 4.1, "crea": 0.5, "sod": 131.0, "ph": 7.45, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 7.0, "sex": "male", "dzgroup": "Cirrhosis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 5895}, {"age": 49.35, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 15.0, "meanbp": 108.0, "hrt": 96.0, "resp": 22.0, "temp": 38.7, "pafi": null, "wblc": 6.9, "alb": 3.6, "bili": 0.6, "crea": 0.9, "sod": 136.0, "ph": null, "glucose": 69.0, "bun": 14.0, "urine": 3700.0, "adlp": 0.0, "adls": null, "sex": "male", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4434}, {"age": 67.67, "num_co": 0.0, "hday": 15.0, "scoma": 37.0, "aps": 72.0, "meanbp": 70.0, "hrt": 80.0, "resp": 20.0, "temp": 35.59, "pafi": 400.0, "wblc": 5.9, "alb": null, "bili": null, "crea": 2.1, "sod": 143.0, "ph": 7.5, "glucose": 139.0, "bun": 24.0, "urine": null, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4293}, {"age": 55.18, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 9.0, "meanbp": 118.0, "hrt": 125.0, "resp": 10.0, "temp": 36.7, "pafi": 260.69, "wblc": 14.0, "alb": 4.1, "bili": null, "crea": 0.7, "sod": 140.0, "ph": 7.37, "glucose": 119.0, "bun": 11.0, "urine": 2670.0, "adlp": 2.0, "adls": 0.0, "sex": "male", "dzgroup": "Lung Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 4916}, {"age": 27.19, "num_co": 6.0, "hday": 3.0, "scoma": 41.0, "aps": 71.0, "meanbp": 55.0, "hrt": 125.0, "resp": 10.0, "temp": 36.0, "pafi": 448.0, "wblc": 7.7, "alb": 2.3, "bili": 0.3, "crea": 4.6, "sod": 133.0, "ph": 7.41, "glucose": 597.0, "bun": 59.0, "urine": 220.0, "adlp": null, "adls": 1.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 1170}, {"age": 59.53, "num_co": 1.0, "hday": 2.0, "scoma": 0.0, "aps": 77.0, "meanbp": 61.0, "hrt": 120.0, "resp": 28.0, "temp": 36.4, "pafi": 207.5, "wblc": 9.7, "alb": 1.7, "bili": 15.5, "crea": 4.1, "sod": 135.0, "ph": 7.44, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 0.0, "sex": "female", "dzgroup": "MOSF w/Malig", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 8393}, {"age": 72.8, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 46.0, "meanbp": 77.0, "hrt": 83.0, "resp": 22.0, "temp": 36.2, "pafi": 153.03, "wblc": 19.8, "alb": null, "bili": null, "crea": 2.0, "sod": 127.0, "ph": 7.52, "glucose": 119.0, "bun": 39.0, "urine": 1300.0, "adlp": null, "adls": 2.0, "sex": "female", "dzgroup": "MOSF w/Malig", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 6920}, {"age": 66.04, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 38.0, "meanbp": 67.0, "hrt": 114.0, "resp": 20.0, "temp": 34.9, "pafi": null, "wblc": 5.2, "alb": 3.1, "bili": 0.5, "crea": 1.6, "sod": 132.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 0.0, "sex": "female", "dzgroup": "Colon Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 6625}, {"age": 55.14, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 18.0, "meanbp": 73.0, "hrt": 84.0, "resp": 12.0, "temp": 38.5, "pafi": null, "wblc": 9.8, "alb": 2.7, "bili": 0.2, "crea": 0.6, "sod": 139.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 4.0, "sex": "male", "dzgroup": "Lung Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 3265}, {"age": 63.15, "num_co": 2.0, "hday": 3.0, "scoma": 0.0, "aps": 28.0, "meanbp": 98.0, "hrt": 50.0, "resp": 20.0, "temp": 35.5, "pafi": null, "wblc": 11.7, "alb": null, "bili": 0.9, "crea": 1.3, "sod": 149.0, "ph": null, "glucose": 429.0, "bun": 37.0, "urine": 2085.0, "adlp": 5.0, "adls": 1.0, "sex": "male", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 1401}, {"age": 73.41, "num_co": 4.0, "hday": 1.0, "scoma": 0.0, "aps": 8.0, "meanbp": 122.0, "hrt": 39.0, "resp": 24.0, "temp": 34.4, "pafi": null, "wblc": 7.8, "alb": null, "bili": null, "crea": 2.7, "sod": 138.0, "ph": null, "glucose": 160.0, "bun": 76.0, "urine": 1515.0, "adlp": 0.0, "adls": 0.0, "sex": "male", "dzgroup": "Lung Cancer", "diabetes": "yes", "dementia": "no", "ca": "metastatic", "id": 8624}, {"age": 47.11, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 29.0, "meanbp": 80.0, "hrt": 100.0, "resp": 20.0, "temp": 38.0, "pafi": null, "wblc": 10.4, "alb": 1.6, "bili": 5.8, "crea": 0.9, "sod": 136.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 1.0, "sex": "female", "dzgroup": "Cirrhosis", "diabetes": "no", "dementia": "yes", "ca": "no", "id": 3938}, {"age": 77.65, "num_co": 2.0, "hday": 1.0, "scoma": 44.0, "aps": 42.0, "meanbp": 71.0, "hrt": 63.0, "resp": 8.0, "temp": 37.8, "pafi": 108.23, "wblc": 9.4, "alb": 2.6, "bili": 0.8, "crea": 2.8, "sod": 139.0, "ph": 7.44, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 1.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "yes", "ca": "no", "id": 2289}, {"age": 49.48, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 35.0, "meanbp": 57.0, "hrt": 100.0, "resp": 22.0, "temp": 37.4, "pafi": null, "wblc": 4.7, "alb": 2.7, "bili": 5.4, "crea": 0.6, "sod": 130.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "female", "dzgroup": "Cirrhosis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 6360}, {"age": 53.27, "num_co": 1.0, "hday": 7.0, "scoma": 0.0, "aps": 39.0, "meanbp": 55.0, "hrt": 95.0, "resp": 10.0, "temp": 38.7, "pafi": 267.5, "wblc": 27.6, "alb": null, "bili": 13.0, "crea": 3.7, "sod": 132.0, "ph": 7.56, "glucose": null, "bun": 61.0, "urine": 0.0, "adlp": 0.0, "adls": null, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 1411}, {"age": 65.41, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 9.0, "meanbp": 119.0, "hrt": 72.0, "resp": 20.0, "temp": 36.9, "pafi": null, "wblc": 5.1, "alb": 3.4, "bili": 0.6, "crea": 0.9, "sod": 141.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": null, "sex": "male", "dzgroup": "Lung Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 3641}, {"age": 70.86, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 38.0, "meanbp": 60.0, "hrt": 65.0, "resp": 30.0, "temp": 38.0, "pafi": 272.0, "wblc": 11.9, "alb": 4.0, "bili": 0.4, "crea": 0.6, "sod": 124.0, "ph": 7.41, "glucose": 108.0, "bun": 10.0, "urine": 3800.0, "adlp": 2.0, "adls": 3.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 5242}, {"age": 50.13, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 40.0, "meanbp": 67.0, "hrt": 134.0, "resp": 10.0, "temp": 39.59, "pafi": 233.31, "wblc": 11.7, "alb": 2.5, "bili": 1.1, "crea": 0.9, "sod": 138.0, "ph": 7.42, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "Cirrhosis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 8313}, {"age": 28.23, "num_co": 2.0, "hday": 4.0, "scoma": 0.0, "aps": 16.0, "meanbp": 81.0, "hrt": 124.0, "resp": 32.0, "temp": 38.8, "pafi": 480.94, "wblc": 4.2, "alb": 2.8, "bili": 1.1, "crea": 0.7, "sod": 135.0, "ph": 7.44, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 0.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 6574}, {"age": 52.0, "num_co": 1.0, "hday": 1.0, "scoma": 44.0, "aps": 29.0, "meanbp": null, "hrt": 150.0, "resp": 31.0, "temp": 38.8, "pafi": 297.5, "wblc": 11.0, "alb": 1.8, "bili": 4.2, "crea": 3.7, "sod": 125.0, "ph": 7.38, "glucose": 42.0, "bun": 66.0, "urine": 5930.0, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "Coma", "diabetes": "no", "dementia": "no", "ca": "no", "id": 7578}, {"age": 77.43, "num_co": 5.0, "hday": 1.0, "scoma": 0.0, "aps": 29.0, "meanbp": 67.0, "hrt": 60.0, "resp": 20.0, "temp": 36.09, "pafi": 319.0, "wblc": 21.4, "alb": null, "bili": 0.2, "crea": 0.7, "sod": 142.0, "ph": 7.48, "glucose": 498.0, "bun": 32.0, "urine": 2100.0, "adlp": 1.0, "adls": 0.0, "sex": "male", "dzgroup": "CHF", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 3220}, {"age": 56.2, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 12.0, "meanbp": 107.0, "hrt": 92.0, "resp": 20.0, "temp": 37.2, "pafi": 304.75, "wblc": 8.2, "alb": 4.2, "bili": 0.3, "crea": 0.9, "sod": 135.0, "ph": 7.44, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "Lung Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 228}, {"age": 73.76, "num_co": 3.0, "hday": 7.0, "scoma": 0.0, "aps": 40.0, "meanbp": 61.0, "hrt": 62.0, "resp": 24.0, "temp": 38.3, "pafi": 120.0, "wblc": 11.2, "alb": 3.8, "bili": null, "crea": 2.3, "sod": 138.0, "ph": 7.42, "glucose": 142.0, "bun": 43.0, "urine": 1072.0, "adlp": null, "adls": 1.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 2680}, {"age": 70.63, "num_co": 6.0, "hday": 8.0, "scoma": 0.0, "aps": 32.0, "meanbp": 71.0, "hrt": 62.0, "resp": 24.0, "temp": 36.7, "pafi": 266.62, "wblc": 7.1, "alb": null, "bili": 0.4, "crea": 3.9, "sod": 141.0, "ph": 7.49, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": null, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 2170}, {"age": 55.07, "num_co": 2.0, "hday": 1.0, "scoma": 44.0, "aps": 41.0, "meanbp": 119.0, "hrt": 150.0, "resp": 28.0, "temp": 39.09, "pafi": 471.38, "wblc": 7.4, "alb": 2.9, "bili": 6.5, "crea": 0.8, "sod": 129.0, "ph": 7.47, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 6567}, {"age": 59.95, "num_co": 3.0, "hday": 2.0, "scoma": 9.0, "aps": 40.0, "meanbp": 109.0, "hrt": 126.0, "resp": 32.0, "temp": 35.4, "pafi": 168.56, "wblc": 9.3, "alb": null, "bili": null, "crea": 1.6, "sod": 138.0, "ph": 7.47, "glucose": null, "bun": null, "urine": null, "adlp": 5.0, "adls": 7.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 3981}, {"age": 69.09, "num_co": 0.0, "hday": 6.0, "scoma": 0.0, "aps": 26.0, "meanbp": 112.0, "hrt": 135.0, "resp": 24.0, "temp": 37.0, "pafi": 93.75, "wblc": 13.0, "alb": null, "bili": 1.6, "crea": 0.7, "sod": 140.0, "ph": 7.39, "glucose": 185.0, "bun": 16.0, "urine": 4860.0, "adlp": null, "adls": 6.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 5254}, {"age": 60.27, "num_co": 4.0, "hday": 1.0, "scoma": 0.0, "aps": 8.0, "meanbp": 65.0, "hrt": 125.0, "resp": 40.0, "temp": 38.9, "pafi": 262.81, "wblc": 15.0, "alb": null, "bili": null, "crea": 0.8, "sod": 152.0, "ph": 7.52, "glucose": 244.0, "bun": 30.0, "urine": 2795.0, "adlp": 0.0, "adls": null, "sex": "female", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 1563}, {"age": 43.9, "num_co": 1.0, "hday": 3.0, "scoma": 0.0, "aps": 20.0, "meanbp": 111.0, "hrt": 68.0, "resp": 10.0, "temp": 38.3, "pafi": 172.5, "wblc": 13.2, "alb": null, "bili": 4.4, "crea": 1.0, "sod": 134.0, "ph": 7.4, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4072}, {"age": 57.58, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 38.0, "meanbp": 65.0, "hrt": 125.0, "resp": 26.0, "temp": 36.9, "pafi": 400.0, "wblc": 5.0, "alb": 3.9, "bili": 2.8, "crea": 1.3, "sod": 140.0, "ph": 7.54, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": null, "sex": "male", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 285}, {"age": 46.15, "num_co": 2.0, "hday": 26.0, "scoma": 0.0, "aps": 30.0, "meanbp": 117.0, "hrt": 74.0, "resp": 22.0, "temp": 36.09, "pafi": 386.62, "wblc": 15.6, "alb": null, "bili": null, "crea": 7.9, "sod": 132.0, "ph": 7.37, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 6.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 3710}, {"age": 56.4, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 46.0, "meanbp": 63.0, "hrt": 68.0, "resp": 26.0, "temp": 36.4, "pafi": 210.0, "wblc": 6.3, "alb": 2.2, "bili": 5.1, "crea": 1.0, "sod": 142.0, "ph": 7.45, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 0.0, "sex": "male", "dzgroup": "Cirrhosis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4186}, {"age": 56.27, "num_co": 3.0, "hday": 1.0, "scoma": 61.0, "aps": 40.0, "meanbp": 110.0, "hrt": 148.0, "resp": 8.0, "temp": 36.3, "pafi": 300.0, "wblc": 10.0, "alb": null, "bili": 3.8, "crea": 1.8, "sod": 130.0, "ph": 7.38, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 6.0, "sex": "female", "dzgroup": "COPD", "diabetes": "no", "dementia": "no", "ca": "no", "id": 3606}, {"age": 70.74, "num_co": 1.0, "hday": 6.0, "scoma": 0.0, "aps": 49.0, "meanbp": 77.0, "hrt": 115.0, "resp": 28.0, "temp": 39.0, "pafi": 120.41, "wblc": 23.0, "alb": 2.8, "bili": 0.1, "crea": 1.2, "sod": 135.0, "ph": 7.5, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 331}, {"age": 66.32, "num_co": 3.0, "hday": 1.0, "scoma": 0.0, "aps": 26.0, "meanbp": 127.0, "hrt": 72.0, "resp": 24.0, "temp": 35.0, "pafi": 364.0, "wblc": 11.9, "alb": 2.5, "bili": 1.0, "crea": 1.8, "sod": 144.0, "ph": 7.36, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 0.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 6410}, {"age": 52.97, "num_co": 2.0, "hday": 18.0, "scoma": 0.0, "aps": 27.0, "meanbp": 52.0, "hrt": 150.0, "resp": 14.0, "temp": 38.3, "pafi": 225.44, "wblc": 44.5, "alb": 3.0, "bili": 25.8, "crea": 4.9, "sod": 142.0, "ph": 7.42, "glucose": 94.0, "bun": 76.0, "urine": 28.0, "adlp": null, "adls": 3.0, "sex": "male", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 1490}, {"age": 91.56, "num_co": 1.0, "hday": 1.0, "scoma": 41.0, "aps": 43.0, "meanbp": 115.0, "hrt": 69.0, "resp": 28.0, "temp": 35.8, "pafi": 148.31, "wblc": 12.3, "alb": null, "bili": null, "crea": 0.9, "sod": 134.0, "ph": 7.43, "glucose": 107.0, "bun": 10.0, "urine": 1300.0, "adlp": null, "adls": 7.0, "sex": "female", "dzgroup": "Coma", "diabetes": "no", "dementia": "yes", "ca": "no", "id": 3055}, {"age": 62.77, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 32.0, "meanbp": 58.0, "hrt": 130.0, "resp": 10.0, "temp": 39.7, "pafi": 180.0, "wblc": 39.09, "alb": 2.5, "bili": 4.2, "crea": 4.0, "sod": 147.0, "ph": 7.4, "glucose": 236.0, "bun": 65.0, "urine": 83.0, "adlp": null, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 7085}, {"age": 40.69, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 11.0, "meanbp": 105.0, "hrt": 115.0, "resp": 32.0, "temp": 35.59, "pafi": 66.0, "wblc": 30.5, "alb": 2.0, "bili": null, "crea": 5.6, "sod": 137.0, "ph": 7.24, "glucose": 259.0, "bun": 72.0, "urine": 485.0, "adlp": 0.0, "adls": null, "sex": "male", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 5261}, {"age": 89.33, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 61.0, "meanbp": 53.0, "hrt": 230.0, "resp": 12.0, "temp": 39.7, "pafi": 142.0, "wblc": 4.1, "alb": 2.1, "bili": 5.4, "crea": 1.0, "sod": 146.0, "ph": 7.35, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 1995}, {"age": 39.78, "num_co": 1.0, "hday": 6.0, "scoma": 0.0, "aps": 36.0, "meanbp": 102.0, "hrt": 80.0, "resp": 24.0, "temp": 36.4, "pafi": null, "wblc": 11.1, "alb": null, "bili": 1.3, "crea": 1.2, "sod": 136.0, "ph": null, "glucose": 161.0, "bun": 16.0, "urine": 1425.0, "adlp": 0.0, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 1464}, {"age": 67.77, "num_co": 2.0, "hday": 11.0, "scoma": 0.0, "aps": 18.0, "meanbp": 71.0, "hrt": 72.0, "resp": 36.0, "temp": 35.8, "pafi": 296.62, "wblc": 19.4, "alb": 2.7, "bili": 0.7, "crea": 0.8, "sod": 137.0, "ph": 7.44, "glucose": 86.0, "bun": 11.0, "urine": 900.0, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 5723}, {"age": 63.48, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 28.0, "meanbp": 53.0, "hrt": 112.0, "resp": 20.0, "temp": 37.3, "pafi": null, "wblc": 20.3, "alb": 2.7, "bili": 0.5, "crea": 0.8, "sod": 133.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 1.0, "sex": "female", "dzgroup": "Lung Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 1615}, {"age": 91.97, "num_co": 4.0, "hday": 1.0, "scoma": 0.0, "aps": 32.0, "meanbp": 61.0, "hrt": 101.0, "resp": 28.0, "temp": 36.4, "pafi": 266.62, "wblc": 52.4, "alb": 4.0, "bili": 0.8, "crea": 1.6, "sod": 129.0, "ph": 7.45, "glucose": 124.0, "bun": 26.0, "urine": 3380.0, "adlp": null, "adls": 2.0, "sex": "male", "dzgroup": "CHF", "diabetes": "no", "dementia": "no", "ca": "no", "id": 8520}, {"age": 76.66, "num_co": 3.0, "hday": 7.0, "scoma": 0.0, "aps": 33.0, "meanbp": 128.0, "hrt": 147.0, "resp": null, "temp": 38.5, "pafi": 163.25, "wblc": 28.1, "alb": null, "bili": null, "crea": 0.6, "sod": 134.0, "ph": 7.38, "glucose": 101.0, "bun": 13.0, "urine": 3000.0, "adlp": null, "adls": 3.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 7069}, {"age": 47.52, "num_co": 0.0, "hday": 3.0, "scoma": 89.0, "aps": 16.0, "meanbp": 56.0, "hrt": 102.0, "resp": 40.0, "temp": 38.3, "pafi": 330.0, "wblc": 5.1, "alb": 2.9, "bili": null, "crea": 1.1, "sod": 136.0, "ph": 7.48, "glucose": 108.0, "bun": 16.0, "urine": 5380.0, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "Coma", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4289}, {"age": 46.84, "num_co": 0.0, "hday": 1.0, "scoma": 44.0, "aps": 13.0, "meanbp": 158.0, "hrt": 118.0, "resp": 29.0, "temp": 36.4, "pafi": 220.0, "wblc": 27.3, "alb": null, "bili": null, "crea": 1.0, "sod": 142.0, "ph": 7.59, "glucose": 171.0, "bun": 16.0, "urine": 1800.0, "adlp": null, "adls": 0.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 9048}, {"age": 60.34, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 29.0, "meanbp": 99.0, "hrt": 90.0, "resp": 28.0, "temp": 37.09, "pafi": 194.38, "wblc": 7.4, "alb": 4.1, "bili": 0.5, "crea": 0.8, "sod": 144.0, "ph": 7.37, "glucose": null, "bun": null, "urine": null, "adlp": 2.0, "adls": 3.0, "sex": "female", "dzgroup": "COPD", "diabetes": "no", "dementia": "no", "ca": "no", "id": 3261}, {"age": 83.05, "num_co": 2.0, "hday": 1.0, "scoma": 0.0, "aps": 33.0, "meanbp": 60.0, "hrt": 58.0, "resp": 28.0, "temp": 35.8, "pafi": 142.84, "wblc": 8.7, "alb": 3.1, "bili": 1.3, "crea": 1.0, "sod": 129.0, "ph": 7.43, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "female", "dzgroup": "Colon Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 7850}, {"age": 49.14, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 35.0, "meanbp": 55.0, "hrt": 122.0, "resp": 28.0, "temp": 38.3, "pafi": null, "wblc": 9.1, "alb": null, "bili": null, "crea": 0.7, "sod": 129.0, "ph": null, "glucose": null, "bun": null, "urine": null, "adlp": 3.0, "adls": 5.0, "sex": "female", "dzgroup": "Lung Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 466}, {"age": 78.01, "num_co": 4.0, "hday": 1.0, "scoma": 0.0, "aps": 35.0, "meanbp": 72.0, "hrt": 102.0, "resp": 28.0, "temp": 35.8, "pafi": 211.09, "wblc": 3.4, "alb": 3.7, "bili": 0.6, "crea": 1.3, "sod": 137.0, "ph": 7.44, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 1.0, "sex": "male", "dzgroup": "COPD", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 8018}, {"age": 80.87, "num_co": 1.0, "hday": 1.0, "scoma": 44.0, "aps": 27.0, "meanbp": 68.0, "hrt": 65.0, "resp": 28.0, "temp": 38.5, "pafi": 112.23, "wblc": 9.2, "alb": null, "bili": null, "crea": 0.7, "sod": 138.0, "ph": 7.33, "glucose": 179.0, "bun": 9.0, "urine": 900.0, "adlp": null, "adls": 7.0, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "yes", "ca": "no", "id": 1146}, {"age": 62.38, "num_co": 1.0, "hday": 10.0, "scoma": 0.0, "aps": 49.0, "meanbp": 61.0, "hrt": 126.0, "resp": 30.0, "temp": 38.8, "pafi": 256.0, "wblc": 0.1, "alb": null, "bili": 0.8, "crea": 0.9, "sod": 138.0, "ph": 7.48, "glucose": null, "bun": null, "urine": null, "adlp": 0.0, "adls": 0.0, "sex": "male", "dzgroup": "MOSF w/Malig", "diabetes": "no", "dementia": "no", "ca": "yes", "id": 4178}, {"age": 53.73, "num_co": 1.0, "hday": 1.0, "scoma": 0.0, "aps": 15.0, "meanbp": 97.0, "hrt": 106.0, "resp": 32.0, "temp": 36.59, "pafi": 133.31, "wblc": 13.1, "alb": null, "bili": null, "crea": 1.0, "sod": 135.0, "ph": 7.29, "glucose": 159.0, "bun": 40.0, "urine": 1200.0, "adlp": null, "adls": null, "sex": "female", "dzgroup": "Lung Cancer", "diabetes": "no", "dementia": "no", "ca": "metastatic", "id": 5311}, {"age": 67.86, "num_co": 2.0, "hday": 1.0, "scoma": 94.0, "aps": 32.0, "meanbp": 70.0, "hrt": 144.0, "resp": 12.0, "temp": 39.09, "pafi": 225.0, "wblc": 17.9, "alb": 2.5, "bili": 0.6, "crea": 0.9, "sod": 131.0, "ph": 7.46, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 7.0, "sex": "female", "dzgroup": "Coma", "diabetes": "yes", "dementia": "no", "ca": "no", "id": 6626}, {"age": 53.35, "num_co": 0.0, "hday": 9.0, "scoma": 26.0, "aps": 71.0, "meanbp": 73.0, "hrt": 158.0, "resp": 36.0, "temp": 39.3, "pafi": 187.5, "wblc": 19.5, "alb": 3.6, "bili": 11.1, "crea": 2.7, "sod": 154.0, "ph": 7.37, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": 6.0, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 96}, {"age": 80.01, "num_co": 1.0, "hday": 2.0, "scoma": 44.0, "aps": 27.0, "meanbp": 63.0, "hrt": 100.0, "resp": 28.0, "temp": 38.0, "pafi": 277.75, "wblc": 15.3, "alb": null, "bili": null, "crea": 1.1, "sod": 148.0, "ph": 7.52, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "male", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 630}, {"age": 30.33, "num_co": 1.0, "hday": 4.0, "scoma": 61.0, "aps": 58.0, "meanbp": 140.0, "hrt": 156.0, "resp": 26.0, "temp": 38.59, "pafi": 82.22, "wblc": 6.5, "alb": null, "bili": 2.7, "crea": 0.8, "sod": 145.0, "ph": 7.27, "glucose": null, "bun": null, "urine": null, "adlp": null, "adls": null, "sex": "female", "dzgroup": "ARF/MOSF w/Sepsis", "diabetes": "no", "dementia": "no", "ca": "no", "id": 4122}];
+function read(){
+ const v = {};
+ BAD = [];
+ for (const n of NUM){
+  const s = $(n).value.trim(); let x = s===""||isNaN(+s) ? null : +s;
+  if (x !== null && (x < RANGE[n][0] || x > RANGE[n][1])) { BAD.push(LABEL[n]+" ("+RANGE[n][0]+"–"+RANGE[n][1]+")"); x = null; $(n).setAttribute("aria-invalid","true"); }
+  else $(n).removeAttribute("aria-invalid");
+  v[n] = x;
+ }
+ if ($("noint").checked) v.adlp = null;
+ for (const c of CAT) v[c] = $(c).value;
+ return v;
+}
+function design(v){
+ const x = [];
+ NUM.forEach(n => x.push(v[n]===null ? P.median[n] : v[n]));
+ IND.forEach(n => x.push(v[n]===null ? 1 : 0));
+ const z = x.map((a,i) => (a-P.scale_mean[i])/P.scale_sd[i]);
+ for (let i=z.length;i<P.names.length;i++){
+  const nm = P.names[i], c = CAT.find(c => nm.startsWith(c+"_"));
+  z.push(v[c] === nm.slice(c.length+1) ? 1 : 0);
+ }
+ return z;
+}
+function compute(v){
+ const z = design(v);
+ let lg = P.intercept; z.forEach((a,i) => lg += P.coef[i]*a);
+ const p = sig(lg);
+ const why = GROUPS.map(([lab,f]) => {
+  let d = 0; P.names.forEach((nm,i) => { if (f(nm)) d += P.coef[i]*(z[i]-P.train_mean[i]); });
+  return {lab, pp: 100*(p - sig(lg - d))};
+ }).filter(r => Math.abs(r.pp) >= 0.5).sort((a,b) => Math.abs(b.pp)-Math.abs(a.pp)).slice(0,5);
+ return {p, why};
+}
+function score(){
+ const v = read(), r = compute(v);
+ render(r.p, v, r.why);
+ try { localStorage.setItem("ai4hc-calc", JSON.stringify(collect())); } catch(e){}
+}
+function render(p, v, why){
+ const pc = Math.round(p*100), alert = p >= P.threshold;
+ $("pct").textContent = (p<0.01 ? "<1" : pc) + "%";
+ $("mPct").textContent = $("pct").textContent;
+ const b = $("badge"); b.textContent = alert ? "Alert: offer a conversation" : "No alert"; b.className = "badge" + (alert ? " on" : "");
+ $("mBadge").textContent = alert ? "Alert" : "No alert";
+ $("fill").style.width = (p*100) + "%";
+ $("thr").style.left = (P.threshold*100) + "%";
+ let k = 0; while (k < 100 && P.pct[k+1] <= p) k++;
+ $("rank").textContent = "higher than " + k + " in 100 patients";
+ [...dots.children].forEach((d,i) => d.className = i < pc ? "d" : "");
+ $("dotsTxt").textContent = "Of 100 patients like this, about " + pc + " would die in hospital within 30 days and " + (100-pc) + " would not.";
+ const mx = Math.max(10, ...why.map(r => Math.abs(r.pp)));
+ $("why").innerHTML = why.length ? why.map(r => {
+  const w = Math.abs(r.pp)/mx*50, up = r.pp > 0;
+  return `<div class="row"><span>${r.lab}</span><span class="bar"><b style="${up?"left:50%":"right:50%"};width:${w}%;background:${up?"var(--coral)":"var(--band)"}"></b></span><span class="v">${up?"+":"−"}${Math.abs(r.pp).toFixed(0)} pts</span></div>`;
+ }).join("") : `<p class="note" style="margin:0">Close to an average patient on every input.</p>`;
+ const f = [];
+ if (BAD.length) f.push("Outside the possible range, so treated as not measured (the same rule the notebook uses): " + BAD.join(", ") + ".");
+ if (["CHF","COPD","Cirrhosis","Lung Cancer","Colon Cancer"].includes(v.dzgroup))
+  f.push("This score finds only about 4 in 10 in-hospital deaths among cancer and chronic heart, lung or liver patients. Use the usual referral criteria as well, whatever the score says.");
+ if (p >= P.top10) f.push("Very high scores run slightly high: in the top tenth the model predicted 75% and 67% died. Read this as “very high”, not an exact figure.");
+ if (v.diabetes === "yes") f.push("Diabetes lowers this score because of how the data were collected (patients with the same APACHE III score tend to be less sick if they are diabetic), not because it protects. Do not read it as a medical effect.");
+ if (v.adlp === null) f.push("A missing patient interview raises the score a lot. It stands for “too unwell to talk”, not a cause. Check that is why it is missing.");
+ $("flags").innerHTML = f.map(t => `<p class="flag">${t}</p>`).join("");
+}
+const ALL = [...NUM, ...CAT];
+function collect(){ const o = {}; ALL.forEach(n => o[n] = $(n).value); o.noint = $("noint").checked; return o; }
+function load(o){ ALL.forEach(n => { $(n).value = o[n] ?? ""; }); $("noint").checked = !!o.noint; $("adlp").disabled = !!o.noint; score(); }
+$("presets").innerHTML = Object.keys(PRESETS).map(k => `<button type="button" data-k="${k}">${k}</button>`).join("");
+$("presets").addEventListener("click", e => { const k = e.target.dataset.k; if (k) load(PRESETS[k]); });
+$("f").addEventListener("input", () => { $("adlp").disabled = $("noint").checked; score(); });
+$("f").addEventListener("submit", e => e.preventDefault());
+$("clear").addEventListener("click", () => load({sex:"female",diabetes:"no",dementia:"no",dzgroup:"ARF/MOSF w/Sepsis",ca:"no"}));
+let saved = null; try { saved = JSON.parse(localStorage.getItem("ai4hc-calc")); } catch(e){}
+
+/* ---------- worklist ---------- */
+const DZ = {"ARF/MOSF w/Sepsis":"Respiratory or multi-organ failure, sepsis","MOSF w/Malig":"Multi-organ failure with cancer","Coma":"Coma","CHF":"Heart failure","COPD":"COPD","Cirrhosis":"Cirrhosis","Lung Cancer":"Lung cancer","Colon Cancer":"Colon cancer"};
+const CA = {no:"No cancer",yes:"Cancer, not spread",metastatic:"Metastatic cancer"};
+WARD.forEach(w => { const r = compute(w); w.p = r.p; w.why = r.why; });
+WARD.sort((a,b) => b.p - a.p);
+const byId = Object.fromEntries(WARD.map(w => [w.id, w]));
+let ST = {}, sel = null, mode = "list";
+try { ST = JSON.parse(localStorage.getItem("ai4hc-ward")) || {}; } catch(e){ ST = {}; }
+const save = () => { try { localStorage.setItem("ai4hc-ward", JSON.stringify(ST)); } catch(e){} };
+const pc = p => p < 0.01 ? "<1%" : Math.round(p*100) + "%";
+const sexL = s => s === "male" ? "M" : "F";
+const queue = () => WARD.filter(w => !ST[w.id]);
+const onList = () => queue().slice(0, 25);
+const fmt = (x,d=0) => x === null || x === undefined ? "not measured" : (+x).toFixed(d);
+
+function drawList(){
+ const L = onList();
+ $("list").innerHTML = L.map((w,i) => `<li><button type="button" class="pt" data-id="${w.id}" aria-current="${w.id===sel}">
+  <span class="n">${i+1}</span>
+  <span class="who">Patient ${w.id}${w.p < P.threshold ? '<span class="tag">below alert line</span>' : ''}<small>${Math.round(w.age)} ${sexL(w.sex)} · ${DZ[w.dzgroup]}</small></span>
+  <span class="r">${pc(w.p)}<small>30-day risk</small></span></button></li>`).join("") || `<li class="muted" style="padding:12px 0">No patients left to review.</li>`;
+ const acc = WARD.filter(w => ST[w.id] && ST[w.id].s !== "dismissed"), dis = WARD.filter(w => ST[w.id] && ST[w.id].s === "dismissed");
+ $("sOn").textContent = L.length; $("sAcc").textContent = acc.length; $("sDis").textContent = dis.length; $("sLeft").textContent = queue().length;
+ const row = (w, note) => `<li><span>Patient ${w.id} · ${pc(w.p)}</span><span>${note}</span></li>`;
+ $("decidedBody").innerHTML = (acc.length || dis.length) ?
+  `<p class="muted" style="margin:8px 0 0"><strong>Going to talk (${acc.length})</strong></p><ul class="mini">${acc.map(w => row(w, ST[w.id].s === "referred" ? "clinician referral" : "from worklist")).join("") || "<li><span>None yet</span></li>"}</ul>
+   <p class="muted" style="margin:12px 0 0"><strong>Dismissed (${dis.length})</strong></p><ul class="mini">${dis.map(w => row(w, ST[w.id].reason)).join("") || "<li><span>None yet</span></li>"}</ul>`
+  : `<p class="muted" style="margin:8px 0 0">No decisions yet.</p>`;
+ const ids = new Set(L.map(w => w.id));
+ $("otherList").innerHTML = queue().filter(w => !ids.has(w.id)).map(w => `<li><span>Patient ${w.id} · ${Math.round(w.age)} ${sexL(w.sex)} · ${DZ[w.dzgroup]} · ${pc(w.p)}</span><button type="button" data-ref="${w.id}">Refer</button></li>`).join("");
+}
+function showPatient(id){
+ sel = id; const w = byId[id];
+ $("dz").hidden = true;
+ if (!w){ $("ptBox").hidden = true; drawList(); return; }
+ $("ptBox").hidden = false;
+ $("ptName").textContent = "Patient " + w.id;
+ $("ptSub").textContent = Math.round(w.age) + " years · " + (w.sex === "male" ? "male" : "female") + " · " + DZ[w.dzgroup];
+ const st = ST[id];
+ $("acts").hidden = !!st;
+ $("doneMsg").hidden = !st;
+ if (st) $("doneMsg").textContent = st.s === "dismissed" ? "Dismissed: " + st.reason : st.s === "referred" ? "Referred by a clinician: going to talk" : "Going to talk to them";
+ $("facts").innerHTML = [["Cancer status", CA[w.ca]], ["APACHE III score", fmt(w.aps)], ["Coma score", fmt(w.scoma)], ["Mean blood pressure", fmt(w.meanbp) + (w.meanbp === null ? "" : " mmHg")], ["Heart rate", fmt(w.hrt)], ["Respiratory rate", fmt(w.resp)], ["Temperature", fmt(w.temp,1) + (w.temp === null ? "" : " °C")], ["Other illnesses", fmt(w.num_co)], ["Daily-function interview", w.adlp === null ? "could not be done" : "done"]]
+  .map(([a,b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+ BAD = []; render(w.p, w, w.why); drawList();
+}
+function nextAfter(id){
+ const L = onList(); return L.length ? L[0].id : null;
+}
+function decide(id, s, reason){
+ ST[id] = {s, reason}; save(); showPatient(nextAfter(id));
+}
+const toSlip = () => { if (window.innerWidth <= 900) document.querySelector(".slip").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
+$("list").addEventListener("click", e => { const b = e.target.closest(".pt"); if (b){ showPatient(+b.dataset.id); toSlip(); } });
+$("otherList").addEventListener("click", e => { const id = +e.target.dataset.ref; if (id){ ST[id] = {s:"referred"}; save(); showPatient(id); } });
+$("bAcc").addEventListener("click", () => decide(sel, "accepted"));
+$("bDis").addEventListener("click", () => { $("dz").hidden = false; document.querySelectorAll('input[name=why]').forEach(r => r.checked = false); $("bDisOk").disabled = true; });
+$("dz").addEventListener("change", () => { $("bDisOk").disabled = !document.querySelector('input[name=why]:checked'); });
+$("bDisNo").addEventListener("click", () => { $("dz").hidden = true; });
+$("bDisOk").addEventListener("click", () => decide(sel, "dismissed", document.querySelector('input[name=why]:checked').value));
+$("reset").addEventListener("click", () => { ST = {}; save(); showPatient(onList()[0].id); });
+
+function setMode(m){
+ mode = m; document.body.classList.toggle("calc", m === "calc");
+ $("vList").hidden = m !== "list"; $("f").hidden = m !== "calc"; $("ptBox").hidden = m !== "list";
+ $("tList").setAttribute("aria-selected", m === "list"); $("tCalc").setAttribute("aria-selected", m === "calc");
+ if (m === "calc") load(saved || collectOr()); else showPatient(sel && byId[sel] ? sel : (onList()[0] || {}).id);
+}
+function collectOr(){ return PRESETS["Respiratory failure, very unwell"]; }
+$("tList").addEventListener("click", () => { location.hash = "worklist"; setMode("list"); });
+$("tCalc").addEventListener("click", () => { saved = null; location.hash = "calculator"; setMode("calc"); });
+setMode(location.hash === "#calculator" ? "calc" : "list");
+}
+</script>
+</body>
+</html>
