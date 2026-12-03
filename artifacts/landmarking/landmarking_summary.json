@@ -1,0 +1,66 @@
+{
+ "locked_choices": {
+  "landmarks": [
+   3,
+   7,
+   14
+  ],
+  "window_days": 27,
+  "day3_threshold": 0.3129,
+  "rescore_threshold": 0.25,
+  "policy_C_day3_threshold": 0.2753,
+  "landmark_model_C": {
+   "day 7": 0.1,
+   "day 14": 0.03
+  }
+ },
+ "test_policies": {
+  "A. Day 3 only": {
+   "alerts per 100": 26.08,
+   "deaths per 100": 25.4,
+   "deaths reached per 100": 16.1,
+   "% of deaths reached": 63.37,
+   "alerts per death reached": 1.62
+  },
+  "B. Day 3 + re-check day 7 and 14": {
+   "alerts per 100": 29.57,
+   "deaths per 100": 25.4,
+   "deaths reached per 100": 17.47,
+   "% of deaths reached": 68.76,
+   "alerts per death reached": 1.69
+  },
+  "C. Day 3 only, same workload as B": {
+   "alerts per 100": 29.28,
+   "deaths per 100": 25.4,
+   "deaths reached per 100": 17.07,
+   "% of deaths reached": 67.19,
+   "alerts per death reached": 1.72
+  }
+ },
+ "test_policy_differences": {
+  "B - A alerts": {
+   "difference per 100 patients": 3.48,
+   "95% CI low": 2.68,
+   "95% CI high": 4.39,
+   "CI crosses zero": false
+  },
+  "B - A deaths reached": {
+   "difference per 100 patients": 1.37,
+   "95% CI low": 0.86,
+   "95% CI high": 1.94,
+   "CI crosses zero": false
+  },
+  "B - C alerts": {
+   "difference per 100 patients": 0.29,
+   "95% CI low": -0.57,
+   "95% CI high": 1.08,
+   "CI crosses zero": true
+  },
+  "B - C deaths reached": {
+   "difference per 100 patients": 0.4,
+   "95% CI low": -0.06,
+   "95% CI high": 0.86,
+   "CI crosses zero": true
+  }
+ }
+}

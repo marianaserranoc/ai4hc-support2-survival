@@ -1,0 +1,15 @@
+{
+ "landmarks": [
+  3,
+  7,
+  14
+ ],
+ "window_days": 27,
+ "day3_threshold": 0.3129,
+ "rescore_threshold": 0.25,
+ "policy_C_day3_threshold": 0.2753,
+ "landmark_model_C": {
+  "day 7": 0.1,
+  "day 14": 0.03
+ }
+}
