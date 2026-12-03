@@ -1,0 +1,12 @@
+{
+ "data_sha256": "8ed43980742a18e1847a8dfc5530bc4b30564ad9e4ad1b1b50bbc5d29d8c86fe",
+ "split_manifest_sha256": "0fff95bf902ffd7282184a3b5dc413f3edc589f58d29c082e21f56444caf16f4",
+ "final_model": "Logistic regression",
+ "horizon_days": 30,
+ "recalibration": "none",
+ "threshold": 0.3129,
+ "seed": 42,
+ "test_n": 1752,
+ "test_deaths_30d": 379,
+ "cox_test_cindex": 0.7901
+}

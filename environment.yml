@@ -1,0 +1,22 @@
+name: ai4hc-support2
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      # analysis libraries: exact versions used to produce every result in this folder
+      - pandas==2.2.3
+      - numpy==1.26.4
+      - scipy==1.17.1
+      - scikit-learn==1.6.1
+      - lifelines==0.30.0
+      - scikit-survival==0.24.1
+      - shap==0.48.0
+      - matplotlib==3.9.2
+      - seaborn==0.13.2
+      - joblib==1.4.2
+      # notebook execution
+      - jupyterlab==4.6.6
+      - nbconvert==7.17.2
+      - ipykernel==7.4.0
