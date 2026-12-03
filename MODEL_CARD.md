@@ -5,8 +5,7 @@ A light model card focused on Responsible AI, written for a clinician with five 
 | Field | Value |
 |---|---|
 | Version and date | v1.0, 2026-12-02 |
-| Authors and contact | AI4HC group (names and contact email to be added) |
-| Notebook and saved model | `AI4HC_SUPPORT2_survival.ipynb`; `artifacts/final_model.joblib` (sha256 `33d862f3c47b299c…`) |
+| Authors and contact | Karim, Yacine, Yassin, Khaled and Mariana (AI4HC group, IE University); contact via https://github.com/marianaserranoc/ai4hc-support2-survival || Notebook and saved model | `AI4HC_SUPPORT2_survival.ipynb`; `artifacts/final_model.joblib` (sha256 `33d862f3c47b299c…`) |
 | Data and split fingerprints | data sha256 `8ed43980742a18e1…` (Step 3); split manifest sha256 `0fff95bf902ffd72…` (Step 5) |
 | Software | Python 3.11.18, scikit-learn 1.6.1, lifelines 0.30.0, scikit-survival 0.24.1 |
 
